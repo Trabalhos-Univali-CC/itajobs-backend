@@ -53,5 +53,14 @@ namespace Itajobs_API.src.DTO
 
         [StringLength(4000)]
         public string? Requisitos { get; set; }
+
+        /// <summary>
+        /// Validade do anuncio em dias, de 1 a 90 (so na criacao; o PUT ignora e mantem o
+        /// vencimento). Sem informar, vale <see cref="Services.VagaService.PrazoPadraoDias"/>
+        /// dias, ate o frontend passar a mandar o campo.
+        /// </summary>
+        [Range(Services.VagaService.PrazoMinimoDias, Services.VagaService.PrazoMaximoDias,
+            ErrorMessage = "PrazoDias vai de 1 a 90.")]
+        public int? PrazoDias { get; set; }
     }
 }

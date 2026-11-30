@@ -29,7 +29,7 @@ namespace Itajobs_API.src.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] VagaFiltroDTO filtro)
         {
-            return Ok(await _service.BuscarAsync(filtro));
+            return Ok(await _service.BuscarAsync(filtro, User.UsuarioOuNulo()));
         }
 
         /// <summary>GET /api/vaga/5</summary>

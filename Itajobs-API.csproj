@@ -20,6 +20,13 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
 
+  <!-- Os testes sao outro projeto (tests/Itajobs-API.Tests); nao entram na API. -->
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <Content Remove="tests/**" />
+    <None Remove="tests/**" />
+  </ItemGroup>
+
   <!-- O .env sai em Core/Secrets ao lado do binario, que e onde o EnvLoader procura. -->
   <ItemGroup>
     <None Update="Core\Secrets\*.env">

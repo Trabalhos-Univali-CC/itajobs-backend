@@ -20,6 +20,12 @@ namespace Itajobs_API.src.DTO
         /// <summary>Link do portfolio, com http:// ou https://. Vazio apaga.</summary>
         [StringLength(255)]
         public string? Portfolio { get; set; }
+
+        /// <summary>
+        /// <c>publico</c> (titular e empresas) ou <c>restrito</c> (so o titular). Sem
+        /// informar, mantem a atual.
+        /// </summary>
+        public VisibilidadeCurriculo? Visibilidade { get; set; }
     }
 
     /// <summary>O que a API recebe no POST e no PUT de projeto.</summary>

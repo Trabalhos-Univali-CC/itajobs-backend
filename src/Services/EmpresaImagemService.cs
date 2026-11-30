@@ -77,17 +77,22 @@ namespace Itajobs_API.src.Services
                 return null;
             }
 
-            if (await _repository.ContarGaleriaAsync(idEmpresa) >= MaximoFotosGaleria)
+            // Contar e inserir com a empresa travada: dois envios simultaneos com 9 fotos
+            // na galeria nao passam os dois pela contagem (terminaria com 11).
+            return await _empresaRepository.ComEmpresaTravadaAsync(idEmpresa, async () =>
             {
-                throw new RegraNegocioException(TipoErro.Invalido,
-                    $"A galeria aceita no maximo {MaximoFotosGaleria} fotos. Apague uma antes de enviar outra.");
-            }
+                if (await _repository.ContarGaleriaAsync(idEmpresa) >= MaximoFotosGaleria)
+                {
+                    throw new RegraNegocioException(TipoErro.Invalido,
+                        $"A galeria aceita no maximo {MaximoFotosGaleria} fotos. Apague uma antes de enviar outra.");
+                }
 
-            var posicao = ordem ?? ((await _repository.MaiorOrdemGaleriaAsync(idEmpresa) ?? -1) + 1);
+                var posicao = ordem ?? ((await _repository.MaiorOrdemGaleriaAsync(idEmpresa) ?? -1) + 1);
 
-            var arquivo = Novo(idEmpresa, TipoImagemEmpresa.Galeria, posicao, nomeOriginal, contentType, conteudo);
-            await _repository.AdicionarAsync(arquivo);
-            return ToDTO(arquivo);
+                var arquivo = Novo(idEmpresa, TipoImagemEmpresa.Galeria, posicao, nomeOriginal, contentType, conteudo);
+                await _repository.AdicionarAsync(arquivo);
+                return (EmpresaImagemDTO?)ToDTO(arquivo);
+            });
         }
 
         /// <summary><c>null</c> = a empresa nao tem esta logo/banner.</summary>

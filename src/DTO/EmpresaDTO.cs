@@ -28,6 +28,11 @@ namespace Itajobs_API.src.DTO
 
         public string? Linkedin { get; set; }
 
+        /// <summary>
+        /// So vira <c>true</c> depois que o comprovante de localizacao foi aprovado (RN11).
+        /// </summary>
+        public bool LocalizacaoComprovada { get; set; }
+
         public EnderecoDTO Endereco { get; set; } = new();
 
         public ContatoDTO Contato { get; set; } = new();

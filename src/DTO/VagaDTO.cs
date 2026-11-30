@@ -37,8 +37,15 @@ namespace Itajobs_API.src.DTO
 
         public string? Requisitos { get; set; }
 
+        /// <summary>
+        /// <c>encerrada</c> se a empresa fechou a vaga ou se o prazo venceu (mesmo que a
+        /// rotina de encerramento ainda nao tenha gravado).
+        /// </summary>
         public StatusVaga Status { get; set; }
 
         public DateTime DataPublicacao { get; set; }
+
+        /// <summary>Vencimento, em UTC (sai com "Z" no JSON).</summary>
+        public DateTime ExpiraEm { get; set; }
     }
 }

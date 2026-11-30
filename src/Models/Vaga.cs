@@ -63,6 +63,33 @@ namespace Itajobs_API.src.Models
         [Column("data_publicacao")]
         public DateTime DataPublicacao { get; set; }
 
+        /// <summary>
+        /// Vencimento (UTC, <c>timestamptz</c>), calculado pela API na criacao a partir do
+        /// prazo em dias. A partir dele a vaga conta como encerrada, mesmo antes da rotina
+        /// de encerramento gravar o status. A edicao normal nao mexe nele.
+        /// </summary>
+        [Column("expira_em")]
+        public DateTime ExpiraEm { get; set; }
+
+        /// <summary>
+        /// Controle de concorrencia otimista: e o <c>xmin</c> do Postgres (muda a cada
+        /// UPDATE da linha). Se outra request alterou a vaga entre a leitura e a gravacao,
+        /// o EF recusa salvar e a API responde 409, em vez de uma sobrescrever a outra
+        /// (ex.: um PUT reabrindo a vaga que acabou de ser encerrada).
+        /// </summary>
+        [Timestamp]
+        public uint Versao { get; set; }
+
+        /// <summary>Venceu no instante <paramref name="agoraUtc"/> (inclusive).</summary>
+        public bool VencidaEm(DateTime agoraUtc) => agoraUtc >= ExpiraEm;
+
+        /// <summary>
+        /// Status que vale para o mundo: encerrada se foi fechada OU se o prazo passou,
+        /// mesmo que a rotina ainda nao tenha gravado.
+        /// </summary>
+        public StatusVaga StatusEm(DateTime agoraUtc) =>
+            Status == StatusVaga.Aberta && !VencidaEm(agoraUtc) ? StatusVaga.Aberta : StatusVaga.Encerrada;
+
         public List<Candidatura> Candidaturas { get; set; } = [];
 
         public List<VagaPalavraChave> PalavrasChave { get; set; } = [];

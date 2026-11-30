@@ -1,3 +1,5 @@
+using Itajobs_API.src.Models;
+
 namespace Itajobs_API.src.DTO
 {
     /// <summary>
@@ -17,6 +19,9 @@ namespace Itajobs_API.src.DTO
         public string? Resumo { get; set; }
 
         public string? Portfolio { get; set; }
+
+        /// <summary><c>publico</c> ou <c>restrito</c>.</summary>
+        public VisibilidadeCurriculo Visibilidade { get; set; }
 
         public List<ExperienciaDTO> Experiencias { get; set; } = [];
 

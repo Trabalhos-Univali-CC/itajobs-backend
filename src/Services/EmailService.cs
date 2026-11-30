@@ -6,7 +6,12 @@ namespace Itajobs_API.src.Services
     /// <summary>Envio de e-mail. Nunca lanca excecao: falha vira log.</summary>
     public interface IEmailService
     {
-        Task EnviarAsync(string para, string assunto, string corpoTexto);
+        /// <summary>
+        /// <c>true</c> se o servidor de e-mail aceitou a mensagem (ou, em desenvolvimento
+        /// sem SMTP, se ela foi escrita no log: envio simulado).
+        /// </summary>
+        /// <param name="responderPara">Reply-To: a quem a resposta do destinatario vai.</param>
+        Task<bool> EnviarAsync(string para, string assunto, string corpoTexto, string? responderPara = null);
     }
 
     /// <summary>Configuracao do SMTP, lida do itajobs.env (<c>SMTP_*</c>).</summary>
@@ -24,7 +29,7 @@ namespace Itajobs_API.src.Services
             _logger = logger;
         }
 
-        public async Task EnviarAsync(string para, string assunto, string corpoTexto)
+        public async Task<bool> EnviarAsync(string para, string assunto, string corpoTexto, string? responderPara = null)
         {
             try
             {
@@ -35,12 +40,19 @@ namespace Itajobs_API.src.Services
                 }
 
                 using var mensagem = new MailMessage(_options.Remetente, para, assunto, corpoTexto);
+                if (!string.IsNullOrWhiteSpace(responderPara))
+                {
+                    mensagem.ReplyToList.Add(responderPara);
+                }
+
                 await cliente.SendMailAsync(mensagem);
+                return true;
             }
             catch (Exception e)
             {
                 // Sem o endereco no log: e dado pessoal.
                 _logger.LogError(e, "Falha ao enviar e-mail \"{Assunto}\".", assunto);
+                return false;
             }
         }
     }
@@ -61,7 +73,7 @@ namespace Itajobs_API.src.Services
             _desenvolvimento = ambiente.IsDevelopment();
         }
 
-        public Task EnviarAsync(string para, string assunto, string corpoTexto)
+        public Task<bool> EnviarAsync(string para, string assunto, string corpoTexto, string? responderPara = null)
         {
             if (_desenvolvimento)
             {
@@ -74,7 +86,8 @@ namespace Itajobs_API.src.Services
                     assunto);
             }
 
-            return Task.CompletedTask;
+            // Em desenvolvimento conta como enviado (simulado); fora dele, nao foi.
+            return Task.FromResult(_desenvolvimento);
         }
     }
 }

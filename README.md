@@ -196,7 +196,8 @@ Coluna **Acesso** das tabelas:
 | 401    | sem token, token invalido/expirado, ou e-mail/senha errados no login        |
 | 403    | logado, mas o recurso e de outra conta                                      |
 | 404    | o recurso da rota nao existe                                                |
-| 409    | conflito com o banco (CPF, CNPJ ou e-mail repetido, candidatura duplicada)  |
+| 409    | conflito com o banco (CPF, CNPJ ou e-mail repetido, candidatura duplicada), vaga excluida antes do prazo, ou registro alterado por outra request ao mesmo tempo |
+| 502    | a mensagem para o candidato nao saiu (servidor de e-mail recusou)           |
 | 413    | upload acima de 6 MB                                                        |
 | 429    | mais de 5 tentativas de login por minuto do mesmo IP                        |
 | 503    | o ViaCEP nao respondeu                                                      |
@@ -231,6 +232,10 @@ Erro de validacao do DTO (400), com os campos que falharam:
 | `nivel` (formacao)         | `fundamental`, `medio`, `tecnico`, `superior`, `posGraduacao`  |
 | `nivel` (idioma)           | `basico`, `intermediario`, `avancado`, `fluente`, `nativo`     |
 | `tipo` (arquivo)           | `pdf`, `foto`                                                  |
+| `visibilidade` (curriculo) | `publico`, `restrito`                                          |
+| `tipo` (acesso ao curriculo) | `consulta`, `foto`, `pdf`                                    |
+| `status` (mensagem)        | `pendente`, `enviada`, `falhou`                                |
+| `status` (comprovante)     | `emAnalise`, `aprovado`, `recusado`                            |
 
 ### Autenticacao — `/api/auth`
 
@@ -323,6 +328,43 @@ Erro de validacao do DTO (400), com os campos que falharam:
 }
 ```
 
+- **`idCurriculo` para empresas:** se o curriculo for `restrito`, a empresa recebe
+  `null` (como se nao houvesse). O candidato continua listado, para contato.
+
+#### Mensagens da empresa ao candidato (RF13)
+
+| Verbo | Rota                                   | Acesso            | Corpo               | Sucesso                     | Erros                        |
+| ----- | -------------------------------------- | ----------------- | ------------------- | --------------------------- | ---------------------------- |
+| POST  | `/api/candidato/{id}/mensagens`        | Empresa           | `MensagemCreateDTO` | 201 (200 se repetida) + `MensagemDTO` | 400, 401, 403, 404, 409, 502 |
+| GET   | `/api/empresa/{idEmpresa}/mensagens`   | Proprio (empresa) | —                   | 200 + lista `MensagemDTO`   | 401, 403, 404                |
+
+- A empresa remetente vem do token. Vale para qualquer candidato, mesmo sem
+  candidatura e sem curriculo. Candidato logado recebe 403; sem login, 401.
+- O e-mail vai para o candidato com "Responder" apontando para o e-mail da empresa.
+  Toda tentativa fica gravada (`mensagem_contato`) com o resultado.
+- **502:** o servidor de e-mail recusou. A mensagem fica como `falhou` (o corpo traz
+  `envio`). Sem SMTP configurado, em desenvolvimento o e-mail vai para o log e conta
+  como enviado.
+- **`chaveIdempotencia`** (opcional, 8 a 100, ex.: um UUID por mensagem): repetir com a
+  mesma chave nao duplica. Ja enviada: devolve 200 sem reenviar. Falhou: reenvia o mesmo
+  registro. Mesma chave com outro conteudo: 409.
+
+```jsonc
+// POST /api/candidato/3/mensagens
+{
+  "assunto": "Entrevista",             // 3 a 150
+  "mensagem": "Gostariamos de conversar sobre a vaga de soldador.",  // 10 a 5000
+  "chaveIdempotencia": "8f0c2a1e-6d1b-4a63-9b51-1f1c8f0a7d20"        // opcional
+}
+
+// 201 (MensagemDTO)
+{
+  "id": 1, "idEmpresa": 1, "idCandidato": 3, "nomeCandidato": "Marina Deschamps",
+  "assunto": "Entrevista", "mensagem": "...", "status": "enviada", "tentativas": 1,
+  "criadaEm": "2026-11-30T18:40:00.123Z", "enviadaEm": "2026-11-30T18:40:01.456Z"
+}
+```
+
 ### Empresas — `/api/empresa`
 
 | Verbo  | Rota                | Acesso  | Corpo              | Sucesso                  | Erros                        |
@@ -366,9 +408,27 @@ Erro de validacao do DTO (400), com os campos que falharam:
   "totalAvaliacoes": 0,
   "razaoSocial": "...", "ramoAtuacao": "...", "descricaoCurta": "...",
   "sobre": "...", "site": "...", "linkedin": "...",
+  "localizacaoComprovada": false,      // true so com o comprovante aprovado
   "endereco": { ... }, "contato": { ... }
 }
 ```
+
+#### Comprovante de localizacao — `/api/empresa/{idEmpresa}/comprovante` (RN11)
+
+Tudo so a propria empresa. O publico ve apenas `localizacaoComprovada`.
+
+| Verbo  | Rota                                         | Corpo                                | Sucesso               | Erros              |
+| ------ | -------------------------------------------- | ------------------------------------ | --------------------- | ------------------ |
+| GET    | `/api/empresa/{idEmpresa}/comprovante`         | —                                    | 200 + `ComprovanteDTO` | 401, 403, 404     |
+| GET    | `/api/empresa/{idEmpresa}/comprovante/arquivo` | —                                    | 200 + o arquivo       | 401, 403, 404      |
+| PUT    | `/api/empresa/{idEmpresa}/comprovante`         | multipart, campo `arquivo`           | 200 + `ComprovanteDTO` | 400, 401, 403, 404, 413 |
+| DELETE | `/api/empresa/{idEmpresa}/comprovante`         | —                                    | 204                   | 401, 403, 404      |
+
+- PDF, JPG ou PNG, ate 5 MB, conferido pelo conteudo. Enviar de novo substitui e volta
+  para `emAnalise`.
+- A aprovacao ainda e manual, direto no banco (`UPDATE empresa_comprovante SET status =
+  'Aprovado', analisado_em = now() WHERE id_empresa = ...`): a API nao tem perfil de
+  administrador. O comprovante nao bloqueia cadastro nem publicacao de vagas.
 
 ### Imagens da empresa — `/api/empresa/{idEmpresa}/imagens`
 
@@ -423,11 +483,20 @@ curl -X POST http://localhost:8080/api/empresa/1/imagens/galeria \
 | POST   | `/api/vaga`             | Empresa dona | `VagaCreateDTO` | 201 + `VagaDTO`             | 400, 401, 403, 404      |
 | PUT    | `/api/vaga/{id}`        | Empresa dona | `VagaCreateDTO` | 200 + `VagaDTO`             | 400, 401, 403, 404      |
 | PATCH  | `/api/vaga/{id}/status` | Empresa dona | `{ status }`    | 200 + `VagaDTO`             | 400, 401, 403, 404      |
-| DELETE | `/api/vaga/{id}`        | Empresa dona | —               | 204                         | 401, 403, 404           |
+| DELETE | `/api/vaga/{id}`        | Empresa dona | —               | 204                         | 401, 403, 404, 409      |
 
 - **POST/PUT:** o `idEmpresa` do corpo tem que ser a empresa logada, e a vaga nao troca
   de empresa no PUT. Sem `bairro`, vale o da empresa. A vaga nasce `aberta`; o status
   so muda pelo PATCH.
+- **Validade (`prazoDias`, de 1 a 90):** so no POST. O servidor calcula `expiraEm`
+  (UTC, com `Z`). Sem `prazoDias` vale 30 dias, porque o frontend atual ainda nao manda
+  o campo; quando mandar, da para torna-lo obrigatorio. O PUT ignora `prazoDias` e
+  mantem o vencimento.
+- **Vencimento:** a partir de `expiraEm` (inclusive) a vaga conta como `encerrada` na
+  busca, no detalhe e na candidatura, mesmo antes da rotina gravar o status. A rotina
+  (`VAGA_ENCERRAMENTO_MINUTOS`, padrao 5) so deixa o status gravado igual; pode rodar em
+  varias instancias. O painel da empresa e o historico de candidaturas continuam
+  mostrando o anuncio vencido.
 - **Remuneracao** (CHECK `ck_vaga_remuneracao` no banco), uma de tres formas:
 
   | Forma      | `salario` | `salarioMinimo` | `salarioMaximo`  |
@@ -442,8 +511,9 @@ curl -X POST http://localhost:8080/api/empresa/1/imagens/galeria \
   saem, vazias sao ignoradas e repetidas (sem diferenciar maiuscula) entram uma vez.
   O PUT substitui a lista (ausente = sem palavras).
 - **PATCH status:** `aberta` ou `encerrada`. Vaga encerrada continua visivel, mas nao
-  aceita candidatura.
-- **DELETE:** apaga junto as candidaturas.
+  aceita candidatura. Vaga vencida nao reabre (409).
+- **DELETE:** so depois do vencimento (antes: 409; encerrar a mao nao libera). Apaga
+  junto as candidaturas.
 
 Filtros do `GET /api/vaga` (todos opcionais):
 
@@ -457,7 +527,7 @@ Filtros do `GET /api/vaga` (todos opcionais):
 | `jornada`       | um dos valores do enum                                           |
 | `modalidade`    | um dos valores do enum                                           |
 | `palavraChave`  | palavra-chave exata da vaga, sem diferenciar maiuscula           |
-| `status`        | sem informar: so `aberta`, menos quando filtra por `idEmpresa` (ai vem todas) |
+| `status`        | `aberta` = aberta e no prazo; `encerrada` = fechada ou vencida. Sem informar: so as abertas, menos para a propria empresa filtrando pelo seu `idEmpresa` (painel: todas) |
 | `idEmpresa`     | vagas de uma empresa (o painel da empresa)                       |
 | `pagina`        | comeca em 1 (padrao 1)                                           |
 | `tamanhoPagina` | 1 a 100 (padrao 20)                                              |
@@ -484,7 +554,8 @@ Ordem: das mais novas para as mais antigas.
   "tipoContrato": "clt",               // obrigatorio
   "jornada": "escala",                 // obrigatorio
   "bairro": null,                      // opcional; null = bairro da empresa
-  "requisitos": "NR-34, 2 anos de experiencia"   // opcional, ate 4000
+  "requisitos": "NR-34, 2 anos de experiencia",  // opcional, ate 4000
+  "prazoDias": 30                      // 1 a 90; sem informar, 30
 }
 
 // VagaDTO
@@ -494,7 +565,8 @@ Ordem: das mais novas para as mais antigas.
   "salario": null, "salarioMinimo": 2800.00, "salarioMaximo": 3600.00,
   "modalidade": "presencial", "palavrasChave": ["solda", "MIG", "naval"],
   "tipoContrato": "clt", "jornada": "escala", "bairro": "Fazenda",
-  "requisitos": "...", "status": "aberta", "dataPublicacao": "2026-11-09T14:29:56"
+  "requisitos": "...", "status": "aberta", "dataPublicacao": "2026-11-09T14:29:56",
+  "expiraEm": "2026-12-09T17:29:56.123456Z"
 }
 
 // PATCH /api/vaga/5/status
@@ -514,7 +586,10 @@ A candidatura nao tem id proprio: e o par (vaga, candidato).
 | DELETE | `/api/vaga/{idVaga}/candidaturas/{idCandidato}`           | Candidato ou empresa dona | —          | 204                          | 401, 403, 404           |
 
 - **POST:** o `idCandidato` do corpo tem que ser o candidato logado. Recusa (400) se o
-  candidato nao tem curriculo ou se a vaga esta encerrada; 409 se ja se candidatou.
+  candidato nao tem curriculo ou se a vaga esta encerrada ou vencida; 409 se ja se
+  candidatou. A conferencia final e feita com a vaga travada no banco: nao entra
+  candidatura numa vaga que outra request acabou de encerrar.
+- **`statusVaga`:** `encerrada` tambem quando o prazo venceu.
 - **Status:** nasce `recebida`; a empresa dona muda para `emAnalise`, `aprovada` ou
   `recusada`. `dataStatus` guarda a ultima mudanca.
 - **GET da vaga:** `?status=emAnalise` filtra; sem o parametro, vem todas.
@@ -564,14 +639,27 @@ Cada candidato avalia cada empresa uma vez; avaliar de novo substitui.
 
 Um curriculo por candidato. Para os itens (experiencias, habilidades, formacoes, cursos,
 projetos, idiomas) e arquivos, o acesso de escrita e sempre do **candidato dono**; ver e baixar,
-**Proprio/empresa**.
+**Proprio/empresa**, conforme a visibilidade.
+
+- **Visibilidade** (`visibilidade` no `PUT /api/curriculo/{id}`): `publico` (padrao; o
+  titular e qualquer empresa logada leem) ou `restrito` (so o titular). Para a empresa,
+  curriculo restrito responde **404, como se nao existisse**, inclusive na foto e no PDF
+  por URL direta. Sem o campo no PUT, a visibilidade atual fica (o frontend atual nao
+  manda).
+- **Registro de acesso (US13):** toda leitura feita por empresa (consulta, foto, PDF) e
+  gravada em `curriculo_acesso` (empresa, tipo, data; nunca o conteudo). O titular ve em
+  `GET /api/candidato/{idCandidato}/curriculo/acessos` (ate 200, mais recentes primeiro).
+  O registro continua depois que o curriculo e apagado e some com a conta.
+- **DELETE:** apaga o curriculo com itens e arquivos. A conta e as candidaturas ja
+  enviadas continuam; para uma candidatura nova e preciso criar o curriculo de novo.
 
 | Verbo  | Rota                                         | Acesso          | Corpo                | Sucesso                  | Erros              |
 | ------ | -------------------------------------------- | --------------- | -------------------- | ------------------------ | ------------------ |
 | GET    | `/api/curriculo/{id}`                        | Proprio/empresa | —                    | 200 + `CurriculoDTO`     | 401, 403, 404      |
 | GET    | `/api/candidato/{idCandidato}/curriculo`     | Proprio/empresa | —                    | 200 + `CurriculoDTO`     | 401, 403, 404 (sem curriculo) |
 | POST   | `/api/curriculo`                             | Proprio         | `{ idCandidato }`    | 201 + `CurriculoDTO`     | 401, 403, 404, 409 (ja tem) |
-| PUT    | `/api/curriculo/{id}`                        | Proprio         | `{ tituloProfissional, resumo, portfolio }` | 200 + `CurriculoDTO`  | 400, 401, 403, 404 |
+| PUT    | `/api/curriculo/{id}`                        | Proprio         | `{ tituloProfissional, resumo, portfolio, visibilidade }` | 200 + `CurriculoDTO`  | 400, 401, 403, 404 |
+| GET    | `/api/candidato/{idCandidato}/curriculo/acessos` | Proprio     | —                    | 200 + lista `CurriculoAcessoDTO` | 401, 403, 404 |
 | DELETE | `/api/curriculo/{id}`                        | Proprio         | —                    | 204                      | 401, 403, 404      |
 | POST   | `/api/curriculo/{id}/experiencias`           | Proprio         | `ExperienciaCreateDTO` | 201 + `ExperienciaDTO` | 400, 401, 403, 404 |
 | PUT    | `/api/curriculo/{id}/experiencias/{idExp}`   | Proprio         | `ExperienciaCreateDTO` | 200 + `ExperienciaDTO` | 400, 401, 403, 404 |
@@ -647,6 +735,7 @@ Regras dos itens:
   "id": 2, "idCandidato": 3, "nomeCandidato": "Marina Deschamps",
   "tituloProfissional": "Soldador naval",
   "resumo": "...", "portfolio": "https://github.com/marina",
+  "visibilidade": "publico",
   "experiencias": [ { "id": 1, "cargo": "Soldador", "nomeEmpresa": "Estaleiro Sul",
                       "dataInicio": "2021-03-01", "dataFim": null, "descricao": "..." } ],
   "habilidades":  [ { "id": 1, "descricao": "Solda MIG" } ],
@@ -676,6 +765,38 @@ dotnet run
 
 Dev: `http://localhost:8080` — OpenAPI em `/openapi/v1.json`, requests de teste no
 `Itajobs-API.http`.
+
+### Testes — `tests/Itajobs-API.Tests`
+
+```bash
+dotnet test                                   # todos
+dotnet test --filter "Categoria!=Banco"       # so os de unidade (sem Postgres)
+```
+
+- **`Unidade/`**: regras dos Services com repositorios simulados (NSubstitute) e relogio
+  falso: prazo e vencimento de vagas, candidatura, visibilidade do curriculo, mensagens,
+  comprovante e o mapeamento de erros do banco para HTTP.
+- **`Banco/`** (`Categoria=Banco`): Postgres de verdade, para o que so o banco garante.
+  Cria um banco separado, `itajobs_testes`, no servidor do `itajobs.env`, aplica as
+  migrations e apaga no final; o banco de desenvolvimento nao e tocado. O usuario do
+  banco precisa poder criar banco (`CREATEDB`). Cobre concorrencia (requests simultaneas
+  no mesmo registro) e os criterios de aceite ponta a ponta.
+
+### Concorrencia no banco
+
+| Situacao                                              | Protecao                                                     | Resultado               |
+| ----------------------------------------------------- | ------------------------------------------------------------ | ----------------------- |
+| Mesma candidatura enviada varias vezes ao mesmo tempo | chave primaria (vaga, candidato)                             | uma grava, as outras 409 |
+| Candidatura enquanto a vaga e encerrada/excluida      | `SELECT ... FOR SHARE` na vaga dentro da transacao           | uma espera a outra; nada entra em vaga fechada |
+| PUT da vaga com dados velhos (outra request encerrou) | controle otimista pelo `xmin` da vaga                        | 409, sem reabrir a vaga |
+| Editar vaga/candidatura regravando empresa e avaliacoes lidas no `Include` | so as colunas alteradas sao gravadas (`MarcarAlterado`) | nota e avaliacoes de outra request ficam |
+| Avaliacoes simultaneas recalculando a nota            | empresa travada (`FOR UPDATE`) + media num UPDATE so         | nota = media real       |
+| Galeria com 9 fotos e dois envios juntos              | empresa travada ao contar e inserir                          | para em 10              |
+| Habilidade/idioma repetido em requests simultaneas    | indice unico `(id_curriculo, lower(btrim(...)))`             | uma grava, as outras 409 |
+| Mesmo e-mail em dois cadastros simultaneos            | indice unico `lower(btrim(email))` em `contato`              | uma conta, as outras 409 |
+| Mensagem repetida (mesma `chaveIdempotencia`)         | indice unico (empresa, chave) + reenvio reservado por UPDATE | um e-mail so            |
+| Rotina de encerramento em varias instancias           | UPDATE condicional (`status = 'Aberta' AND expira_em <= agora`) | cada vaga encerrada uma vez |
+| Comprovante enviado duas vezes ao mesmo tempo         | `INSERT ... ON CONFLICT`                                     | fica um, sem erro       |
 
 ### Em producao / com muitos usuarios
 

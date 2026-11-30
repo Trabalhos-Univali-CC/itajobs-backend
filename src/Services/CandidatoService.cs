@@ -33,16 +33,21 @@ namespace Itajobs_API.src.Services
             _enderecoService = enderecoService;
         }
 
-        public async Task<List<CandidatoDTO>> GetAllAsync()
+        /// <param name="paraEmpresa">
+        /// Quem le e uma empresa: curriculo restrito sai como <c>idCurriculo: null</c>, como se
+        /// nao existisse (mesma regra do <see cref="CurriculoService.PodeLer"/>). O candidato
+        /// continua listado, para a empresa poder entrar em contato (RN12).
+        /// </param>
+        public async Task<List<CandidatoDTO>> GetAllAsync(bool paraEmpresa = false)
         {
             var candidatos = await _repository.GetAllAsync();
-            return candidatos.Select(ToDTO).ToList();
+            return candidatos.Select(c => ToDTO(c, paraEmpresa)).ToList();
         }
 
-        public async Task<CandidatoDTO?> GetByIdAsync(int id)
+        public async Task<CandidatoDTO?> GetByIdAsync(int id, bool paraEmpresa = false)
         {
             var candidato = await _repository.GetByIdAsync(id);
-            return candidato is null ? null : ToDTO(candidato);
+            return candidato is null ? null : ToDTO(candidato, paraEmpresa);
         }
 
         public async Task<CandidatoDTO> CreateAsync(CandidatoCreateDTO dto)
@@ -131,7 +136,9 @@ namespace Itajobs_API.src.Services
             }
         }
 
-        private static CandidatoDTO ToDTO(UsuarioCandidato candidato) => new()
+        private static CandidatoDTO ToDTO(UsuarioCandidato candidato) => ToDTO(candidato, paraEmpresa: false);
+
+        private static CandidatoDTO ToDTO(UsuarioCandidato candidato, bool paraEmpresa) => new()
         {
             Id = candidato.Id,
             Nome = candidato.Nome,
@@ -139,7 +146,9 @@ namespace Itajobs_API.src.Services
             Cpf = candidato.Cpf,
             Endereco = EnderecoContatoMapper.ToDTO(candidato.Endereco),
             Contato = EnderecoContatoMapper.ToDTO(candidato.Contato),
-            IdCurriculo = candidato.Curriculo?.Id
+            IdCurriculo = paraEmpresa && candidato.Curriculo?.Visibilidade == VisibilidadeCurriculo.Restrito
+                ? null
+                : candidato.Curriculo?.Id
         };
     }
 }

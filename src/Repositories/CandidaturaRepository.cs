@@ -41,17 +41,30 @@ namespace Itajobs_API.src.Repositories
                 .AnyAsync(c => c.IdCandidato == idCandidato && c.Vaga.IdEmpresa == idEmpresa);
         }
 
-        public async Task<Candidatura> CreateAsync(Candidatura candidatura)
+        public async Task<Candidatura> CreateAsync(Candidatura candidatura, Action<(StatusVaga Status, DateTime ExpiraEm)?> conferirVaga)
         {
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM vaga WHERE id = {candidatura.IdVaga} FOR SHARE");
+
+            // Leitura nova (nao a entidade ja carregada): ve o que foi gravado ate a trava.
+            var vaga = await _context.Vagas.AsNoTracking()
+                .Where(v => v.Id == candidatura.IdVaga)
+                .Select(v => new { v.Status, v.ExpiraEm })
+                .FirstOrDefaultAsync();
+            conferirVaga(vaga is null ? null : (vaga.Status, vaga.ExpiraEm));
+
             // DataCandidatura vem do DEFAULT do banco e o EF le de volta no insert.
             _context.Candidaturas.Add(candidatura);
             await _context.SaveChangesAsync();
+            await transacao.CommitAsync();
             return candidatura;
         }
 
         public async Task UpdateAsync(Candidatura candidatura)
         {
-            _context.Candidaturas.Update(candidatura);
+            _context.MarcarAlterado(candidatura);
             await _context.SaveChangesAsync();
         }
 

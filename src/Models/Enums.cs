@@ -81,4 +81,40 @@ namespace Itajobs_API.src.Models
         Pdf,
         Foto
     }
+
+    /// <summary>
+    /// Quem le o curriculo (RN06/RN13). Publico: o titular e qualquer empresa logada.
+    /// Restrito: so o titular; para as empresas e como se nao houvesse curriculo.
+    /// </summary>
+    public enum VisibilidadeCurriculo
+    {
+        Publico,
+        Restrito
+    }
+
+    /// <summary>O que a empresa abriu do curriculo (registro de acesso, US13).</summary>
+    public enum TipoAcessoCurriculo
+    {
+        Consulta,
+        Foto,
+        Pdf
+    }
+
+    /// <summary>Resultado do envio de uma mensagem da empresa ao candidato (US14).</summary>
+    public enum StatusMensagem
+    {
+        /// <summary>Gravada, envio em andamento.</summary>
+        Pendente,
+        Enviada,
+        /// <summary>O servidor de e-mail recusou ou nao respondeu. Pode reenviar.</summary>
+        Falhou
+    }
+
+    /// <summary>Analise do comprovante de localizacao da empresa (RN11).</summary>
+    public enum StatusComprovante
+    {
+        EmAnalise,
+        Aprovado,
+        Recusado
+    }
 }

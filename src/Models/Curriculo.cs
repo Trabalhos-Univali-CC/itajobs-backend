@@ -31,6 +31,10 @@ namespace Itajobs_API.src.Models
         [Column("portfolio")]
         public string? Portfolio { get; set; }
 
+        /// <summary>Quem pode ler. Comeca publico (o comportamento de antes).</summary>
+        [Column("visibilidade")]
+        public VisibilidadeCurriculo Visibilidade { get; set; } = VisibilidadeCurriculo.Publico;
+
         public List<LogExperiencia> Experiencias { get; set; } = [];
 
         public List<LogHabilidade> Habilidades { get; set; } = [];

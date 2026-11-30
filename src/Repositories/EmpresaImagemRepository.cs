@@ -60,7 +60,7 @@ namespace Itajobs_API.src.Repositories
             else
             {
                 arquivo.Id = idExistente.Value;
-                _context.EmpresaArquivos.Update(arquivo);
+                _context.MarcarAlterado(arquivo);
             }
 
             await _context.SaveChangesAsync();

@@ -11,8 +11,10 @@ namespace Itajobs_API.src.Controllers
     /// cursos, projetos, idiomas) e dos arquivos (PDF e foto).
     /// </summary>
     /// <remarks>
-    /// Acesso: ver e baixar arquivos, o dono ou uma empresa; criar, alterar, apagar e
-    /// mexer em itens e arquivos, so o candidato dono.
+    /// Acesso: ver e baixar arquivos, o dono, ou uma empresa se o curriculo for publico
+    /// (restrito, para a empresa, responde 404 como se nao existisse); criar, alterar,
+    /// apagar e mexer em itens e arquivos, so o candidato dono. Toda leitura feita por
+    /// empresa fica registrada (ver <c>GET /api/candidato/{id}/curriculo/acessos</c>).
     /// </remarks>
     [ApiController]
     [Route("api/[controller]")]
@@ -38,6 +40,12 @@ namespace Itajobs_API.src.Controllers
             var usuario = User.Usuario();
             UsuarioLogado.Exigir(usuario.EhCandidato(curriculo.IdCandidato) || usuario.EhAlgumaEmpresa);
 
+            if (!CurriculoService.PodeLer(usuario, curriculo.IdCandidato, curriculo.Visibilidade))
+            {
+                return NotFound(new { mensagem = $"Curriculo {id} nao encontrado." });
+            }
+
+            await _service.RegistrarAcessoAsync(usuario, curriculo.IdCandidato, curriculo.Id, TipoAcessoCurriculo.Consulta);
             return Ok(curriculo);
         }
 
@@ -49,12 +57,31 @@ namespace Itajobs_API.src.Controllers
             UsuarioLogado.Exigir(usuario.EhCandidato(idCandidato) || usuario.EhAlgumaEmpresa);
 
             var curriculo = await _service.GetByCandidatoAsync(idCandidato);
-            if (curriculo is null)
+            if (curriculo is null || !CurriculoService.PodeLer(usuario, idCandidato, curriculo.Visibilidade))
             {
                 return NotFound(new { mensagem = $"O candidato {idCandidato} nao tem curriculo." });
             }
 
+            await _service.RegistrarAcessoAsync(usuario, idCandidato, curriculo.Id, TipoAcessoCurriculo.Consulta);
             return Ok(curriculo);
+        }
+
+        /// <summary>
+        /// GET /api/candidato/5/curriculo/acessos: as empresas que leram o curriculo (so o
+        /// titular ve).
+        /// </summary>
+        [HttpGet("/api/candidato/{idCandidato:int}/curriculo/acessos")]
+        public async Task<IActionResult> GetAcessos(int idCandidato)
+        {
+            UsuarioLogado.Exigir(User.Usuario().EhCandidato(idCandidato));
+
+            var acessos = await _service.GetAcessosAsync(idCandidato);
+            if (acessos is null)
+            {
+                return NotFound(new { mensagem = $"Candidato {idCandidato} nao encontrado." });
+            }
+
+            return Ok(acessos);
         }
 
         /// <summary>POST /api/curriculo</summary>
@@ -404,20 +431,29 @@ namespace Itajobs_API.src.Controllers
         [HttpGet("{id:int}/arquivos/{tipo}")]
         public async Task<IActionResult> BaixarArquivo(int id, TipoArquivo tipo)
         {
-            var dono = await _service.GetDonoAsync(id);
-            if (dono is null)
+            var info = await _service.GetAcessoInfoAsync(id);
+            if (info is null)
             {
                 return NotFound(new { mensagem = $"Curriculo {id} nao encontrado." });
             }
 
             var usuario = User.Usuario();
-            UsuarioLogado.Exigir(usuario.EhCandidato(dono.Value) || usuario.EhAlgumaEmpresa);
+            UsuarioLogado.Exigir(usuario.EhCandidato(info.IdCandidato) || usuario.EhAlgumaEmpresa);
+
+            // Restrito: a empresa nao recebe o arquivo nem pela URL direta.
+            if (!CurriculoService.PodeLer(usuario, info.IdCandidato, info.Visibilidade))
+            {
+                return NotFound(new { mensagem = $"Curriculo {id} nao encontrado." });
+            }
 
             var arquivo = await _service.GetArquivoAsync(id, tipo);
             if (arquivo is null)
             {
                 return NotFound(new { mensagem = $"O curriculo {id} nao tem {(tipo == TipoArquivo.Pdf ? "PDF" : "foto")}." });
             }
+
+            await _service.RegistrarAcessoAsync(usuario, info.IdCandidato, id,
+                tipo == TipoArquivo.Pdf ? TipoAcessoCurriculo.Pdf : TipoAcessoCurriculo.Foto);
 
             // inline: o navegador mostra o PDF/foto em vez de forcar o download.
             Response.Headers[HeaderNames.ContentDisposition] =

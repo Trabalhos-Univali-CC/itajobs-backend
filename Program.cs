@@ -189,6 +189,22 @@ builder.Services.AddScoped<CandidaturaService>();
 builder.Services.AddScoped<IAvaliacaoRepository, AvaliacaoRepository>();
 builder.Services.AddScoped<AvaliacaoService>();
 
+builder.Services.AddScoped<IMensagemRepository, MensagemRepository>();
+builder.Services.AddScoped<MensagemService>();
+
+builder.Services.AddScoped<IEmpresaComprovanteRepository, EmpresaComprovanteRepository>();
+builder.Services.AddScoped<EmpresaComprovanteService>();
+
+// Relogio unico da API (vencimento de vagas, mensagens). Nos testes, um relogio falso.
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Rotina que grava "encerrada" nas vagas vencidas (o prazo ja vale sem ela).
+var minutosEncerramento = int.Parse(EnvLoader.Get(env, "VAGA_ENCERRAMENTO_MINUTOS", "5"));
+builder.Services.AddHostedService(sp => new EncerramentoVagasService(
+    sp.GetRequiredService<IServiceScopeFactory>(),
+    sp.GetRequiredService<ILogger<EncerramentoVagasService>>(),
+    TimeSpan.FromMinutes(Math.Max(1, minutosEncerramento))));
+
 var app = builder.Build();
 
 // Primeiro de tudo: o resto do pipeline (rate limiting inclusive) ja ve o IP real.

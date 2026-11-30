@@ -13,7 +13,7 @@ namespace Itajobs_API.src.Services
     /// <item>A vaga e o candidato precisam existir.</item>
     /// <item>O candidato so se candidata depois de criar o curriculo.</item>
     /// <item>O mesmo candidato nao se candidata duas vezes a mesma vaga.</item>
-    /// <item>Vaga encerrada nao aceita candidatura nova.</item>
+    /// <item>Vaga encerrada ou vencida nao aceita candidatura nova, nem por acesso direto. A conferencia final e feita com a vaga travada no banco.</item>
     /// <item>A candidatura nasce "recebida"; so a empresa dona da vaga muda o status.</item>
     /// </list>
     /// </remarks>
@@ -22,16 +22,21 @@ namespace Itajobs_API.src.Services
         private readonly ICandidaturaRepository _repository;
         private readonly IVagaRepository _vagaRepository;
         private readonly ICandidatoRepository _candidatoRepository;
+        private readonly TimeProvider _relogio;
 
         public CandidaturaService(
             ICandidaturaRepository repository,
             IVagaRepository vagaRepository,
-            ICandidatoRepository candidatoRepository)
+            ICandidatoRepository candidatoRepository,
+            TimeProvider relogio)
         {
             _repository = repository;
             _vagaRepository = vagaRepository;
             _candidatoRepository = candidatoRepository;
+            _relogio = relogio;
         }
+
+        private DateTime Agora => VagaService.AgoraUtc(_relogio);
 
         /// <summary><c>null</c> = vaga nao encontrada. <paramref name="status"/> <c>null</c> traz todas.</summary>
         public async Task<List<CandidaturaDTO>?> GetByVagaAsync(int idVaga, StatusCandidatura? status = null)
@@ -42,7 +47,8 @@ namespace Itajobs_API.src.Services
             }
 
             var candidaturas = await _repository.GetByVagaAsync(idVaga, status);
-            return candidaturas.Select(ToDTO).ToList();
+            var agora = Agora;
+            return candidaturas.Select(c => ToDTO(c, agora)).ToList();
         }
 
         /// <summary><c>null</c> = candidato nao encontrado.</summary>
@@ -54,7 +60,8 @@ namespace Itajobs_API.src.Services
             }
 
             var candidaturas = await _repository.GetByCandidatoAsync(idCandidato);
-            return candidaturas.Select(ToDTO).ToList();
+            var agora = Agora;
+            return candidaturas.Select(c => ToDTO(c, agora)).ToList();
         }
 
         /// <summary><c>null</c> = vaga nao encontrada.</summary>
@@ -68,11 +75,8 @@ namespace Itajobs_API.src.Services
                 return null;
             }
 
-            if (vaga.Status == StatusVaga.Encerrada)
-            {
-                throw new RegraNegocioException(TipoErro.Invalido,
-                    "Esta vaga esta encerrada e nao aceita mais candidaturas.");
-            }
+            // Conferencia rapida; a definitiva e com a vaga travada, ao gravar.
+            ConferirVagaAberta(vaga.Status, vaga.ExpiraEm);
 
             var candidato = await _candidatoRepository.GetByIdAsync(idCandidato);
             if (candidato is null)
@@ -101,8 +105,16 @@ namespace Itajobs_API.src.Services
                 Candidato = candidato
             };
 
-            var criada = await _repository.CreateAsync(candidatura);
-            return ToDTO(criada);
+            var criada = await _repository.CreateAsync(candidatura, atual =>
+            {
+                if (atual is null)
+                {
+                    throw new RegraNegocioException(TipoErro.NaoEncontrado, $"Vaga {idVaga} nao encontrada.");
+                }
+
+                ConferirVagaAberta(atual.Value.Status, atual.Value.ExpiraEm);
+            });
+            return ToDTO(criada, Agora);
         }
 
         /// <summary><c>null</c> = o candidato nao se candidatou a esta vaga.</summary>
@@ -121,7 +133,7 @@ namespace Itajobs_API.src.Services
                 await _repository.UpdateAsync(candidatura);
             }
 
-            return ToDTO(candidatura);
+            return ToDTO(candidatura, Agora);
         }
 
         public async Task<bool> DeleteAsync(int idVaga, int idCandidato)
@@ -136,7 +148,23 @@ namespace Itajobs_API.src.Services
             return true;
         }
 
-        private static CandidaturaDTO ToDTO(Candidatura candidatura) => new()
+        /// <summary>Recusa vaga encerrada ou com o prazo vencido agora.</summary>
+        private void ConferirVagaAberta(StatusVaga status, DateTime expiraEm)
+        {
+            if (status == StatusVaga.Encerrada)
+            {
+                throw new RegraNegocioException(TipoErro.Invalido,
+                    "Esta vaga esta encerrada e nao aceita mais candidaturas.");
+            }
+
+            if (Agora >= expiraEm)
+            {
+                throw new RegraNegocioException(TipoErro.Invalido,
+                    "O prazo desta vaga terminou e ela nao aceita mais candidaturas.");
+            }
+        }
+
+        private static CandidaturaDTO ToDTO(Candidatura candidatura, DateTime agoraUtc) => new()
         {
             IdVaga = candidatura.IdVaga,
             Cargo = candidatura.Vaga.Cargo,
@@ -147,7 +175,7 @@ namespace Itajobs_API.src.Services
             DataCandidatura = candidatura.DataCandidatura,
             Status = candidatura.Status,
             DataStatus = candidatura.DataStatus,
-            StatusVaga = candidatura.Vaga.Status
+            StatusVaga = candidatura.Vaga.StatusEm(agoraUtc)
         };
     }
 }

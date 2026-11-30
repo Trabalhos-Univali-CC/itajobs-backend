@@ -37,6 +37,12 @@ namespace Itajobs_API.src.Repositories
                 .AverageAsync(a => (decimal?)a.Nota);
         }
 
+        public async Task RecalcularNotaAsync(int idEmpresa)
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE usuario_empresa SET nota = (SELECT round(avg(nota)::numeric, 2) FROM avaliacao_empresa WHERE id_empresa = {idEmpresa}) WHERE id = {idEmpresa}");
+        }
+
         public async Task<AvaliacaoEmpresa> CreateAsync(AvaliacaoEmpresa avaliacao)
         {
             // Data vem do DEFAULT do banco e o EF le de volta no insert.
@@ -47,7 +53,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateAsync(AvaliacaoEmpresa avaliacao)
         {
-            _context.Avaliacoes.Update(avaliacao);
+            _context.MarcarAlterado(avaliacao);
             await _context.SaveChangesAsync();
         }
 

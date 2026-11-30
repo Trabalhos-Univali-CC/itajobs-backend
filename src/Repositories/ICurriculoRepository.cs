@@ -2,6 +2,9 @@ using Itajobs_API.src.Models;
 
 namespace Itajobs_API.src.Repositories
 {
+    /// <summary>O minimo para decidir quem le o curriculo.</summary>
+    public record CurriculoAcessoInfo(int IdCandidato, VisibilidadeCurriculo Visibilidade);
+
     /// <summary>
     /// Acesso a dados de <see cref="Curriculo"/> e dos itens dele (experiencias,
     /// habilidades, formacoes, cursos, projetos, idiomas e arquivos). Os itens so existem dentro de um
@@ -17,6 +20,15 @@ namespace Itajobs_API.src.Repositories
         /// carregar os itens). <c>null</c> = curriculo nao existe.
         /// </summary>
         Task<int?> GetIdCandidatoAsync(int id);
+
+        /// <summary>Dono e visibilidade, numa consulta leve. <c>null</c> = curriculo nao existe.</summary>
+        Task<CurriculoAcessoInfo?> GetAcessoInfoAsync(int id);
+
+        /// <summary>Registra uma leitura por empresa (US13).</summary>
+        Task AddAcessoAsync(CurriculoAcesso acesso);
+
+        /// <summary>As leituras do curriculo do candidato, da mais nova para a mais antiga.</summary>
+        Task<List<CurriculoAcesso>> GetAcessosAsync(int idCandidato, int limite);
 
         /// <summary>Igual ao <see cref="GetByIdAsync"/>, buscando pelo candidato.</summary>
         Task<Curriculo?> GetByCandidatoAsync(int idCandidato);

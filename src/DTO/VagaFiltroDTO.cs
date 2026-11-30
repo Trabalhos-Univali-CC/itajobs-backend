@@ -44,8 +44,9 @@ namespace Itajobs_API.src.DTO
         public string? PalavraChave { get; set; }
 
         /// <summary>
-        /// Sem informar: so abertas na busca geral; todas quando filtra por empresa
-        /// (o painel da empresa mostra as encerradas tambem).
+        /// <c>aberta</c>: abertas e dentro do prazo. <c>encerrada</c>: fechadas ou vencidas.
+        /// Sem informar: so as abertas, menos para a propria empresa filtrando pelo seu
+        /// <c>idEmpresa</c> (o painel mostra todas).
         /// </summary>
         [EnumDataType(typeof(StatusVaga), ErrorMessage = "Status invalido.")]
         public StatusVaga? Status { get; set; }

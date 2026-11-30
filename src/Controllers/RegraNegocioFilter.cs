@@ -16,7 +16,7 @@ namespace Itajobs_API.src.Controllers
     /// <para>
     /// Tambem cobre a corrida que os Services nao pegam: duas requests ao mesmo tempo
     /// passam pela checagem ("e-mail livre?") e a segunda bate no indice unico do banco.
-    /// Em vez de 500, sai 409 (UNIQUE) ou 400 (CHECK).
+    /// Em vez de 500, sai 409 (UNIQUE, FK ou conflito de versao) ou 400 (CHECK).
     /// </para>
     /// </remarks>
     public class RegraNegocioFilter : IExceptionFilter
@@ -26,6 +26,17 @@ namespace Itajobs_API.src.Controllers
             var (status, mensagem) = context.Exception switch
             {
                 RegraNegocioException erro => (StatusDe(erro.Tipo), erro.Message),
+
+                // Controle otimista (xmin): outra request alterou o registro entre a
+                // leitura e a gravacao desta. Vem antes do DbUpdateException (e subclasse).
+                DbUpdateConcurrencyException =>
+                    (StatusCodes.Status409Conflict,
+                        "Este registro foi alterado por outra operacao ao mesmo tempo. Recarregue e tente de novo."),
+
+                // FK: o registro relacionado sumiu no meio do caminho (ex.: a vaga foi
+                // excluida enquanto alguem se candidatava).
+                DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } =>
+                    (StatusCodes.Status409Conflict, "Um registro relacionado foi removido. Recarregue e tente de novo."),
 
                 DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                     (StatusCodes.Status409Conflict, "Ja existe um registro com estes dados."),

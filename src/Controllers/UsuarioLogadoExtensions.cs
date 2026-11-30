@@ -21,5 +21,11 @@ namespace Itajobs_API.src.Controllers
 
             return new UsuarioLogado(perfil, idUsuario, principal.FindFirstValue(JwtOptions.ClaimNome) ?? string.Empty);
         }
+
+        /// <summary>Para rota <c>[AllowAnonymous]</c>: <c>null</c> sem login.</summary>
+        public static UsuarioLogado? UsuarioOuNulo(this ClaimsPrincipal principal)
+        {
+            return principal.Identity?.IsAuthenticated == true ? principal.Usuario() : null;
+        }
     }
 }

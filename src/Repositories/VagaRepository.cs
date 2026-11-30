@@ -66,9 +66,15 @@ namespace Itajobs_API.src.Repositories
                 query = query.Where(v => v.Jornada == filtro.Jornada);
             }
 
-            if (filtro.Status is not null)
+            // O vencimento conta como encerramento, mesmo antes da rotina gravar o status.
+            // Filtrado antes do Count e da paginacao, para o total bater com as paginas.
+            if (filtro.Status == StatusVaga.Aberta)
             {
-                query = query.Where(v => v.Status == filtro.Status);
+                query = query.Where(v => v.Status == StatusVaga.Aberta && v.ExpiraEm > filtro.AgoraUtc);
+            }
+            else if (filtro.Status == StatusVaga.Encerrada)
+            {
+                query = query.Where(v => v.Status == StatusVaga.Encerrada || v.ExpiraEm <= filtro.AgoraUtc);
             }
 
             var total = await query.CountAsync();
@@ -107,7 +113,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateAsync(Vaga vaga)
         {
-            _context.Vagas.Update(vaga);
+            _context.MarcarAlterado(vaga);
             await _context.SaveChangesAsync();
         }
 
@@ -116,6 +122,13 @@ namespace Itajobs_API.src.Repositories
             // As candidaturas saem pelo ON DELETE CASCADE do banco.
             _context.Vagas.Remove(vaga);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> EncerrarVencidasAsync(DateTime agoraUtc)
+        {
+            return await _context.Vagas
+                .Where(v => v.Status == StatusVaga.Aberta && v.ExpiraEm <= agoraUtc)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.Status, StatusVaga.Encerrada));
         }
     }
 }

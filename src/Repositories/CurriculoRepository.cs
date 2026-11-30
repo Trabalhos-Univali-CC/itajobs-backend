@@ -26,6 +26,30 @@ namespace Itajobs_API.src.Repositories
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<CurriculoAcessoInfo?> GetAcessoInfoAsync(int id)
+        {
+            return await _context.Curriculos.AsNoTracking()
+                .Where(c => c.Id == id)
+                .Select(c => new CurriculoAcessoInfo(c.IdCandidato, c.Visibilidade))
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task AddAcessoAsync(CurriculoAcesso acesso)
+        {
+            _context.CurriculoAcessos.Add(acesso);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<CurriculoAcesso>> GetAcessosAsync(int idCandidato, int limite)
+        {
+            return await _context.CurriculoAcessos.AsNoTracking()
+                .Include(a => a.Empresa)
+                .Where(a => a.IdCandidato == idCandidato)
+                .OrderByDescending(a => a.AcessadoEm).ThenByDescending(a => a.Id)
+                .Take(limite)
+                .ToListAsync();
+        }
+
         public async Task<Curriculo?> GetByCandidatoAsync(int idCandidato)
         {
             return await ComItens().FirstOrDefaultAsync(c => c.IdCandidato == idCandidato);
@@ -40,7 +64,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateAsync(Curriculo curriculo)
         {
-            _context.Curriculos.Update(curriculo);
+            _context.MarcarAlterado(curriculo);
             await _context.SaveChangesAsync();
         }
 
@@ -66,7 +90,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateExperienciaAsync(LogExperiencia experiencia)
         {
-            _context.Experiencias.Update(experiencia);
+            _context.MarcarAlterado(experiencia);
             await _context.SaveChangesAsync();
         }
 
@@ -117,7 +141,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateFormacaoAsync(LogFormacao formacao)
         {
-            _context.Formacoes.Update(formacao);
+            _context.MarcarAlterado(formacao);
             await _context.SaveChangesAsync();
         }
 
@@ -142,7 +166,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateCursoAsync(LogCurso curso)
         {
-            _context.Cursos.Update(curso);
+            _context.MarcarAlterado(curso);
             await _context.SaveChangesAsync();
         }
 
@@ -167,7 +191,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateProjetoAsync(LogProjeto projeto)
         {
-            _context.Projetos.Update(projeto);
+            _context.MarcarAlterado(projeto);
             await _context.SaveChangesAsync();
         }
 
@@ -201,7 +225,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateIdiomaAsync(LogIdioma idioma)
         {
-            _context.Idiomas.Update(idioma);
+            _context.MarcarAlterado(idioma);
             await _context.SaveChangesAsync();
         }
 
@@ -242,7 +266,7 @@ namespace Itajobs_API.src.Repositories
 
             if (existe)
             {
-                _context.CurriculoArquivos.Update(arquivo);
+                _context.MarcarAlterado(arquivo);
             }
             else
             {

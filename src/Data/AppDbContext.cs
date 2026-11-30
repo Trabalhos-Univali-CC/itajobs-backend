@@ -56,6 +56,12 @@ namespace Itajobs_API.src.Data
 
         public DbSet<AvaliacaoEmpresa> Avaliacoes { get; set; }
 
+        public DbSet<CurriculoAcesso> CurriculoAcessos { get; set; }
+
+        public DbSet<MensagemContato> Mensagens { get; set; }
+
+        public DbSet<EmpresaComprovante> Comprovantes { get; set; }
+
         /// <summary>Enums viram texto no banco ("Aberta", "EmAnalise"...), nao numero.</summary>
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
@@ -68,6 +74,10 @@ namespace Itajobs_API.src.Data
             configurationBuilder.Properties<TipoArquivo>().HaveConversion<string>().HaveMaxLength(10);
             configurationBuilder.Properties<Modalidade>().HaveConversion<string>().HaveMaxLength(20);
             configurationBuilder.Properties<TipoImagemEmpresa>().HaveConversion<string>().HaveMaxLength(10);
+            configurationBuilder.Properties<VisibilidadeCurriculo>().HaveConversion<string>().HaveMaxLength(10);
+            configurationBuilder.Properties<TipoAcessoCurriculo>().HaveConversion<string>().HaveMaxLength(10);
+            configurationBuilder.Properties<StatusMensagem>().HaveConversion<string>().HaveMaxLength(10);
+            configurationBuilder.Properties<StatusComprovante>().HaveConversion<string>().HaveMaxLength(10);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,10 +156,15 @@ namespace Itajobs_API.src.Data
                 entidade.ToTable("vaga", t =>
                 {
                     // A combinar (tudo nulo), fixo (so salario) ou faixa (minimo + maximo).
+                    // Os IS NOT NULL sao obrigatorios: num CHECK, comparacao com NULL da
+                    // "desconhecido" e o Postgres deixa passar. Sem eles, faixa so com o
+                    // minimo (salario_maximo NULL) entraria.
                     t.HasCheckConstraint("ck_vaga_remuneracao",
                         "(salario IS NULL AND salario_minimo IS NULL AND salario_maximo IS NULL)"
-                        + " OR (salario > 0 AND salario_minimo IS NULL AND salario_maximo IS NULL)"
-                        + " OR (salario IS NULL AND salario_minimo > 0 AND salario_maximo >= salario_minimo)");
+                        + " OR (salario IS NOT NULL AND salario > 0"
+                        + " AND salario_minimo IS NULL AND salario_maximo IS NULL)"
+                        + " OR (salario IS NULL AND salario_minimo IS NOT NULL AND salario_maximo IS NOT NULL"
+                        + " AND salario_minimo > 0 AND salario_maximo >= salario_minimo)");
                     t.HasCheckConstraint("ck_vaga_modalidade",
                         "modalidade IS NULL OR modalidade IN ('Presencial', 'Hibrido', 'Remoto')");
                     t.HasCheckConstraint("ck_vaga_tipo_contrato",
@@ -159,9 +174,13 @@ namespace Itajobs_API.src.Data
                 // A busca publica filtra por status e ordena pela data.
                 entidade.HasIndex(v => new { v.Status, v.DataPublicacao });
 
+                // Busca ativa (status + vencimento) e rotina de encerramento.
+                entidade.HasIndex(v => new { v.Status, v.ExpiraEm });
+
                 entidade.Property(v => v.DataPublicacao)
                     .HasColumnType("timestamp without time zone")
                     .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                entidade.Property(v => v.ExpiraEm).HasColumnType("timestamp with time zone");
 
                 entidade.HasOne(v => v.Empresa).WithMany(e => e.Vagas)
                     .HasForeignKey(v => v.IdEmpresa).OnDelete(DeleteBehavior.Cascade);
@@ -221,8 +240,10 @@ namespace Itajobs_API.src.Data
             // 1:1 candidato -> curriculo, e 1:* curriculo -> itens e arquivos
             modelBuilder.Entity<Curriculo>(entidade =>
             {
-                entidade.ToTable("curriculo");
+                entidade.ToTable("curriculo", t => t.HasCheckConstraint(
+                    "ck_curriculo_visibilidade", "visibilidade IN ('Publico', 'Restrito')"));
                 entidade.HasIndex(c => c.IdCandidato).IsUnique();
+                entidade.Property(c => c.Visibilidade).HasDefaultValue(VisibilidadeCurriculo.Publico);
 
                 entidade.HasOne(c => c.Candidato).WithOne(c => c.Curriculo)
                     .HasForeignKey<Curriculo>(c => c.IdCandidato).OnDelete(DeleteBehavior.Cascade);
@@ -244,6 +265,10 @@ namespace Itajobs_API.src.Data
 
             modelBuilder.Entity<LogExperiencia>().ToTable("logs_experiencias");
 
+            // Habilidade e idioma nao se repetem no curriculo. O Service ja confere, mas
+            // duas requests ao mesmo tempo passariam juntas pela checagem: o indice unico
+            // (id_curriculo, lower(btrim(...))) fecha essa corrida. E de expressao, entao
+            // fica no SQL da migration.
             modelBuilder.Entity<LogHabilidade>().ToTable("logs_habilidades");
 
             modelBuilder.Entity<LogFormacao>().ToTable("logs_formacoes");
@@ -275,6 +300,77 @@ namespace Itajobs_API.src.Data
                     .HasForeignKey(a => a.IdEmpresa).OnDelete(DeleteBehavior.Cascade);
                 entidade.HasOne(a => a.Candidato).WithMany()
                     .HasForeignKey(a => a.IdCandidato).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Leituras de curriculo por empresas (US13). Sobrevive a exclusao do curriculo
+            // (SET NULL) e some com a conta do candidato ou da empresa (CASCADE).
+            modelBuilder.Entity<CurriculoAcesso>(entidade =>
+            {
+                entidade.ToTable("curriculo_acesso", t => t.HasCheckConstraint(
+                    "ck_curriculo_acesso_tipo", "tipo IN ('Consulta', 'Foto', 'Pdf')"));
+
+                entidade.Property(a => a.AcessadoEm)
+                    .HasColumnType("timestamp with time zone")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                entidade.HasIndex(a => new { a.IdCandidato, a.AcessadoEm });
+
+                entidade.HasOne<UsuarioCandidato>().WithMany()
+                    .HasForeignKey(a => a.IdCandidato).OnDelete(DeleteBehavior.Cascade);
+                entidade.HasOne<Curriculo>().WithMany()
+                    .HasForeignKey(a => a.IdCurriculo).OnDelete(DeleteBehavior.SetNull);
+                entidade.HasOne(a => a.Empresa).WithMany()
+                    .HasForeignKey(a => a.IdEmpresa).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Mensagens empresa -> candidato (RF13). A chave de idempotencia e unica por
+            // empresa: dois envios iguais ao mesmo tempo nao viram duas mensagens.
+            modelBuilder.Entity<MensagemContato>(entidade =>
+            {
+                entidade.ToTable("mensagem_contato", t =>
+                {
+                    t.HasCheckConstraint("ck_mensagem_contato_status", "status IN ('Pendente', 'Enviada', 'Falhou')");
+                    t.HasCheckConstraint("ck_mensagem_contato_assunto", "btrim(assunto) <> ''");
+                    t.HasCheckConstraint("ck_mensagem_contato_corpo", "btrim(corpo) <> ''");
+                    t.HasCheckConstraint("ck_mensagem_contato_tentativas", "tentativas >= 0");
+                });
+
+                entidade.Property(m => m.Tentativas).HasDefaultValue(0);
+                entidade.Property(m => m.CriadaEm)
+                    .HasColumnType("timestamp with time zone")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                entidade.Property(m => m.EnviadaEm).HasColumnType("timestamp with time zone");
+
+                entidade.HasIndex(m => new { m.IdEmpresa, m.ChaveIdempotencia })
+                    .IsUnique()
+                    .HasFilter("chave_idempotencia IS NOT NULL")
+                    .HasDatabaseName("ux_mensagem_contato_idempotencia");
+                entidade.HasIndex(m => new { m.IdEmpresa, m.CriadaEm });
+
+                entidade.HasOne(m => m.Empresa).WithMany()
+                    .HasForeignKey(m => m.IdEmpresa).OnDelete(DeleteBehavior.Cascade);
+                entidade.HasOne(m => m.Candidato).WithMany()
+                    .HasForeignKey(m => m.IdCandidato).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // 1:1 empresa -> comprovante de localizacao (RN11)
+            modelBuilder.Entity<EmpresaComprovante>(entidade =>
+            {
+                entidade.ToTable("empresa_comprovante", t =>
+                {
+                    t.HasCheckConstraint("ck_empresa_comprovante_content_type",
+                        "content_type IN ('application/pdf', 'image/jpeg', 'image/png')");
+                    t.HasCheckConstraint("ck_empresa_comprovante_tamanho", "tamanho > 0");
+                    t.HasCheckConstraint("ck_empresa_comprovante_status",
+                        "status IN ('EmAnalise', 'Aprovado', 'Recusado')");
+                });
+
+                entidade.HasKey(c => c.IdEmpresa);
+                entidade.Property(c => c.Status).HasDefaultValue(StatusComprovante.EmAnalise);
+                entidade.Property(c => c.EnviadoEm).HasColumnType("timestamp with time zone");
+                entidade.Property(c => c.AnalisadoEm).HasColumnType("timestamp with time zone");
+
+                entidade.HasOne<UsuarioEmpresa>().WithOne()
+                    .HasForeignKey<EmpresaComprovante>(c => c.IdEmpresa).OnDelete(DeleteBehavior.Cascade);
             });
 
             // *:* vaga <-> candidato

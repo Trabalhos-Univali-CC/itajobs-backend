@@ -1,3 +1,6 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Itajobs-API.Tests/Itajobs-API.Tests.csproj" />
+  </Folder>
   <Project Path="Itajobs-API.csproj" />
 </Solution>

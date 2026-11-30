@@ -16,6 +16,16 @@ namespace Itajobs_API.src.Repositories
         /// <summary>Consulta leve: so se a empresa existe.</summary>
         Task<bool> ExisteAsync(int id);
 
+        /// <summary>
+        /// Roda <paramref name="operacao"/> numa transacao com a linha da empresa travada
+        /// (<c>SELECT ... FOR UPDATE</c>): operacoes da mesma empresa passam uma de cada
+        /// vez, as de empresas diferentes seguem em paralelo. Usado onde a regra depende
+        /// de contar ou somar linhas (limite da galeria, media das avaliacoes), que duas
+        /// requests simultaneas furariam lendo o mesmo total. Se ja houver transacao
+        /// aberta, roda dentro dela.
+        /// </summary>
+        Task<T> ComEmpresaTravadaAsync<T>(int idEmpresa, Func<Task<T>> operacao);
+
         Task<bool> CnpjExisteAsync(string cnpj, int? ignorarId = null);
 
         /// <summary>Para o login: procura pelo e-mail do contato (ja em minusculas).</summary>

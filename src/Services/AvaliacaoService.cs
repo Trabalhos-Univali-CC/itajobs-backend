@@ -46,8 +46,7 @@ namespace Itajobs_API.src.Services
         /// <summary>Cria ou substitui. <c>null</c> = empresa nao encontrada.</summary>
         public async Task<AvaliacaoDTO?> AvaliarAsync(int idEmpresa, int idCandidato, AvaliacaoCreateDTO dto)
         {
-            var empresa = await _empresaRepository.GetByIdAsync(idEmpresa);
-            if (empresa is null)
+            if (!await _empresaRepository.ExisteAsync(idEmpresa))
             {
                 return null;
             }
@@ -60,55 +59,51 @@ namespace Itajobs_API.src.Services
 
             var comentario = string.IsNullOrWhiteSpace(dto.Comentario) ? null : dto.Comentario.Trim();
 
-            var avaliacao = await _repository.GetAsync(idEmpresa, idCandidato);
-            if (avaliacao is null)
+            // Com a empresa travada: duas avaliacoes ao mesmo tempo nao calculam a media
+            // sem ver uma a outra, e o mesmo candidato clicando duas vezes atualiza em vez
+            // de bater na chave primaria.
+            return await _empresaRepository.ComEmpresaTravadaAsync(idEmpresa, async () =>
             {
-                avaliacao = await _repository.CreateAsync(new AvaliacaoEmpresa
+                var avaliacao = await _repository.GetAsync(idEmpresa, idCandidato);
+                if (avaliacao is null)
                 {
-                    IdEmpresa = idEmpresa,
-                    IdCandidato = idCandidato,
-                    Nota = dto.Nota!.Value,
-                    Comentario = comentario
-                });
-            }
-            else
-            {
-                avaliacao.Nota = dto.Nota!.Value;
-                avaliacao.Comentario = comentario;
-                avaliacao.Data = Relogio.Agora;
-                await _repository.UpdateAsync(avaliacao);
-            }
+                    await _repository.CreateAsync(new AvaliacaoEmpresa
+                    {
+                        IdEmpresa = idEmpresa,
+                        IdCandidato = idCandidato,
+                        Nota = dto.Nota!.Value,
+                        Comentario = comentario
+                    });
+                }
+                else
+                {
+                    avaliacao.Nota = dto.Nota!.Value;
+                    avaliacao.Comentario = comentario;
+                    avaliacao.Data = Relogio.Agora;
+                    await _repository.UpdateAsync(avaliacao);
+                }
 
-            await RecalcularNotaAsync(empresa);
+                await _repository.RecalcularNotaAsync(idEmpresa);
 
-            // Recarrega com o candidato (o nome sai no DTO).
-            return ToDTO((await _repository.GetAsync(idEmpresa, idCandidato))!);
+                // Recarrega com o candidato (o nome sai no DTO).
+                return (AvaliacaoDTO?)ToDTO((await _repository.GetAsync(idEmpresa, idCandidato))!);
+            });
         }
 
         public async Task<bool> DeleteAsync(int idEmpresa, int idCandidato)
         {
-            var avaliacao = await _repository.GetAsync(idEmpresa, idCandidato);
-            if (avaliacao is null)
+            return await _empresaRepository.ComEmpresaTravadaAsync(idEmpresa, async () =>
             {
-                return false;
-            }
+                var avaliacao = await _repository.GetAsync(idEmpresa, idCandidato);
+                if (avaliacao is null)
+                {
+                    return false;
+                }
 
-            await _repository.DeleteAsync(avaliacao);
-
-            var empresa = await _empresaRepository.GetByIdAsync(idEmpresa);
-            if (empresa is not null)
-            {
-                await RecalcularNotaAsync(empresa);
-            }
-
-            return true;
-        }
-
-        private async Task RecalcularNotaAsync(UsuarioEmpresa empresa)
-        {
-            var media = await _repository.MediaAsync(empresa.Id);
-            empresa.Nota = media is null ? null : Math.Round(media.Value, 2);
-            await _empresaRepository.UpdateAsync(empresa);
+                await _repository.DeleteAsync(avaliacao);
+                await _repository.RecalcularNotaAsync(idEmpresa);
+                return true;
+            });
         }
 
         private static AvaliacaoDTO ToDTO(AvaliacaoEmpresa avaliacao) => new()

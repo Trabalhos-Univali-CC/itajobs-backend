@@ -18,7 +18,9 @@ namespace Itajobs_API.src.Services
     /// <item>Portfolio, quando informado, e um link http/https.</item>
     /// <item>Um PDF (ate 5 MB) e uma foto JPG/PNG/WebP (ate 2 MB). O tipo e conferido pelo
     /// conteudo do arquivo, nao pelo nome nem pelo content-type que o cliente mandou.</item>
-    /// <item>Apagar o curriculo apaga itens e arquivos.</item>
+    /// <item>Apagar o curriculo apaga itens e arquivos; a conta e as candidaturas ficam.</item>
+    /// <item>Visibilidade: publico (titular e empresas logadas) ou restrito (so o titular). Para a empresa, um curriculo restrito e como um que nao existe, inclusive nos arquivos.</item>
+    /// <item>Cada leitura por empresa (consulta, foto, PDF) fica registrada, sem o conteudo.</item>
     /// </list>
     /// </remarks>
     public class CurriculoService
@@ -43,6 +45,52 @@ namespace Itajobs_API.src.Services
 
         /// <summary>O candidato dono do curriculo. <c>null</c> = curriculo nao encontrado.</summary>
         public Task<int?> GetDonoAsync(int id) => _repository.GetIdCandidatoAsync(id);
+
+        /// <summary>Dono e visibilidade. <c>null</c> = curriculo nao encontrado.</summary>
+        public Task<CurriculoAcessoInfo?> GetAcessoInfoAsync(int id) => _repository.GetAcessoInfoAsync(id);
+
+        /// <summary>
+        /// Regra de leitura (RN06 + RN13): o titular sempre; empresa logada, so se o
+        /// curriculo for publico. Vale para os dados e para os arquivos.
+        /// </summary>
+        public static bool PodeLer(UsuarioLogado leitor, int idCandidato, VisibilidadeCurriculo visibilidade) =>
+            leitor.EhCandidato(idCandidato)
+            || (leitor.EhAlgumaEmpresa && visibilidade == VisibilidadeCurriculo.Publico);
+
+        /// <summary>Registra a leitura quando quem le e uma empresa (US13). O titular nao conta.</summary>
+        public async Task RegistrarAcessoAsync(UsuarioLogado leitor, int idCandidato, int idCurriculo, TipoAcessoCurriculo tipo)
+        {
+            if (!leitor.EhAlgumaEmpresa)
+            {
+                return;
+            }
+
+            await _repository.AddAcessoAsync(new CurriculoAcesso
+            {
+                IdCandidato = idCandidato,
+                IdCurriculo = idCurriculo,
+                IdEmpresa = leitor.Id,
+                Tipo = tipo
+            });
+        }
+
+        /// <summary>Ate 200 leituras mais recentes. <c>null</c> = candidato nao encontrado.</summary>
+        public async Task<List<CurriculoAcessoDTO>?> GetAcessosAsync(int idCandidato)
+        {
+            if (await _candidatoRepository.GetByIdAsync(idCandidato) is null)
+            {
+                return null;
+            }
+
+            var acessos = await _repository.GetAcessosAsync(idCandidato, 200);
+            return acessos.Select(a => new CurriculoAcessoDTO
+            {
+                IdEmpresa = a.IdEmpresa,
+                NomeEmpresa = a.Empresa.Nome,
+                Tipo = a.Tipo,
+                AcessadoEm = DateTime.SpecifyKind(a.AcessadoEm, DateTimeKind.Utc)
+            }).ToList();
+        }
 
         public async Task<CurriculoDTO?> GetByCandidatoAsync(int idCandidato)
         {
@@ -85,6 +133,11 @@ namespace Itajobs_API.src.Services
             curriculo.TituloProfissional = VazioParaNull(dto.TituloProfissional);
             curriculo.Resumo = VazioParaNull(dto.Resumo);
             curriculo.Portfolio = Link.Validar(dto.Portfolio, "portfolio");
+            if (dto.Visibilidade is not null)
+            {
+                curriculo.Visibilidade = dto.Visibilidade.Value;
+            }
+
             await _repository.UpdateAsync(curriculo);
             return await MontarDTOAsync(curriculo);
         }
@@ -563,6 +616,7 @@ namespace Itajobs_API.src.Services
             TituloProfissional = curriculo.TituloProfissional,
             Resumo = curriculo.Resumo,
             Portfolio = curriculo.Portfolio,
+            Visibilidade = curriculo.Visibilidade,
             Experiencias = curriculo.Experiencias.Select(ToDTO).ToList(),
             Habilidades = curriculo.Habilidades.Select(ToDTO).ToList(),
             Formacoes = curriculo.Formacoes.Select(ToDTO).ToList(),

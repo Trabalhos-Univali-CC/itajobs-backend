@@ -37,6 +37,24 @@ namespace Itajobs_API.src.Repositories
             return await _context.Empresas.AnyAsync(e => e.Id == id);
         }
 
+        public async Task<T> ComEmpresaTravadaAsync<T>(int idEmpresa, Func<Task<T>> operacao)
+        {
+            if (_context.Database.CurrentTransaction is not null)
+            {
+                await TravarAsync(idEmpresa);
+                return await operacao();
+            }
+
+            await using var transacao = await _context.Database.BeginTransactionAsync();
+            await TravarAsync(idEmpresa);
+            var resultado = await operacao();
+            await transacao.CommitAsync();
+            return resultado;
+        }
+
+        private Task TravarAsync(int idEmpresa) =>
+            _context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM usuario_empresa WHERE id = {idEmpresa} FOR UPDATE");
+
         public async Task<bool> CnpjExisteAsync(string cnpj, int? ignorarId = null)
         {
             return await _context.Empresas.AnyAsync(e => e.Cnpj == cnpj && e.Id != ignorarId);
@@ -66,7 +84,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateAsync(UsuarioEmpresa empresa)
         {
-            _context.Empresas.Update(empresa);
+            _context.MarcarAlterado(empresa);
             await _context.SaveChangesAsync();
         }
 

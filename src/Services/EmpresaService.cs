@@ -25,27 +25,43 @@ namespace Itajobs_API.src.Services
         private readonly IEmpresaRepository _repository;
         private readonly ICandidatoRepository _candidatoRepository;
         private readonly EnderecoService _enderecoService;
+        private readonly IEmpresaComprovanteRepository _comprovanteRepository;
 
         public EmpresaService(
             IEmpresaRepository repository,
             ICandidatoRepository candidatoRepository,
-            EnderecoService enderecoService)
+            EnderecoService enderecoService,
+            IEmpresaComprovanteRepository comprovanteRepository)
         {
             _repository = repository;
             _candidatoRepository = candidatoRepository;
             _enderecoService = enderecoService;
+            _comprovanteRepository = comprovanteRepository;
         }
 
         public async Task<List<EmpresaDTO>> GetAllAsync()
         {
             var empresas = await _repository.GetAllAsync();
-            return empresas.Select(ToDTO).ToList();
+            var comprovadas = await _comprovanteRepository.EmpresasComprovadasAsync();
+            return empresas.Select(e =>
+            {
+                var dto = ToDTO(e);
+                dto.LocalizacaoComprovada = comprovadas.Contains(e.Id);
+                return dto;
+            }).ToList();
         }
 
         public async Task<EmpresaDTO?> GetByIdAsync(int id)
         {
             var empresa = await _repository.GetByIdAsync(id);
-            return empresa is null ? null : ToDTO(empresa);
+            if (empresa is null)
+            {
+                return null;
+            }
+
+            var dto = ToDTO(empresa);
+            dto.LocalizacaoComprovada = await _comprovanteRepository.ComprovadaAsync(id);
+            return dto;
         }
 
         public async Task<EmpresaDTO> CreateAsync(EmpresaCreateDTO dto)
@@ -90,7 +106,9 @@ namespace Itajobs_API.src.Services
             EnderecoContatoMapper.Copiar(dto.Contato, empresa.Contato);
 
             await _repository.UpdateAsync(empresa);
-            return ToDTO(empresa);
+            var atualizada = ToDTO(empresa);
+            atualizada.LocalizacaoComprovada = await _comprovanteRepository.ComprovadaAsync(id);
+            return atualizada;
         }
 
         public async Task<bool> DeleteAsync(int id)

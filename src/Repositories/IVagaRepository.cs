@@ -18,7 +18,8 @@ namespace Itajobs_API.src.Repositories
         string? PalavraChave,
         StatusVaga? Status,
         int Pagina,
-        int TamanhoPagina);
+        int TamanhoPagina,
+        DateTime AgoraUtc);
 
     /// <summary>
     /// Acesso a dados de <see cref="Vaga"/>. A empresa vem junto em toda leitura.
@@ -35,5 +36,12 @@ namespace Itajobs_API.src.Repositories
         Task UpdateAsync(Vaga vaga);
 
         Task DeleteAsync(Vaga vaga);
+
+        /// <summary>
+        /// Grava "encerrada" nas abertas com o prazo vencido em <paramref name="agoraUtc"/>.
+        /// Um UPDATE so: pode rodar de novo, ou em varias instancias ao mesmo tempo, sem
+        /// efeito duplicado. Devolve quantas mudaram.
+        /// </summary>
+        Task<int> EncerrarVencidasAsync(DateTime agoraUtc);
     }
 }

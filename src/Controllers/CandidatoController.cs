@@ -29,7 +29,7 @@ namespace Itajobs_API.src.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            return Ok(await _service.GetAllAsync());
+            return Ok(await _service.GetAllAsync(paraEmpresa: true));
         }
 
         /// <summary>GET /api/candidato/5</summary>
@@ -39,7 +39,7 @@ namespace Itajobs_API.src.Controllers
             var usuario = User.Usuario();
             UsuarioLogado.Exigir(usuario.EhCandidato(id) || usuario.EhAlgumaEmpresa);
 
-            var candidato = await _service.GetByIdAsync(id);
+            var candidato = await _service.GetByIdAsync(id, paraEmpresa: usuario.EhAlgumaEmpresa);
             if (candidato is null)
             {
                 return NotFound(new { mensagem = $"Candidato {id} nao encontrado." });

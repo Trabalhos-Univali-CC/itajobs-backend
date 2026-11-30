@@ -60,7 +60,7 @@ namespace Itajobs_API.src.Repositories
 
         public async Task UpdateAsync(UsuarioCandidato candidato)
         {
-            _context.Candidatos.Update(candidato);
+            _context.MarcarAlterado(candidato);
             await _context.SaveChangesAsync();
         }
 

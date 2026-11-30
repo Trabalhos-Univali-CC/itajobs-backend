@@ -148,12 +148,70 @@ namespace Itajobs_API.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("titulo_profissional");
 
+                    b.Property<string>("Visibilidade")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("Publico")
+                        .HasColumnName("visibilidade");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IdCandidato")
                         .IsUnique();
 
-                    b.ToTable("curriculo", (string)null);
+                    b.ToTable("curriculo", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_curriculo_visibilidade", "visibilidade IN ('Publico', 'Restrito')");
+                        });
+                });
+
+            modelBuilder.Entity("Itajobs_API.src.Models.CurriculoAcesso", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("AcessadoEm")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acessado_em")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("IdCandidato")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_candidato");
+
+                    b.Property<int?>("IdCurriculo")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_curriculo");
+
+                    b.Property<int>("IdEmpresa")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_empresa");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCurriculo");
+
+                    b.HasIndex("IdEmpresa");
+
+                    b.HasIndex("IdCandidato", "AcessadoEm");
+
+                    b.ToTable("curriculo_acesso", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_curriculo_acesso_tipo", "tipo IN ('Consulta', 'Foto', 'Pdf')");
+                        });
                 });
 
             modelBuilder.Entity("Itajobs_API.src.Models.CurriculoArquivo", b =>
@@ -268,6 +326,61 @@ namespace Itajobs_API.Migrations
                             t.HasCheckConstraint("ck_empresa_arquivo_tamanho", "tamanho > 0");
 
                             t.HasCheckConstraint("ck_empresa_arquivo_tipo", "tipo IN ('Logo', 'Banner', 'Galeria')");
+                        });
+                });
+
+            modelBuilder.Entity("Itajobs_API.src.Models.EmpresaComprovante", b =>
+                {
+                    b.Property<int>("IdEmpresa")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_empresa");
+
+                    b.Property<DateTime?>("AnalisadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("analisado_em");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<byte[]>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("conteudo");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_em");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("EmAnalise")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Tamanho")
+                        .HasColumnType("integer")
+                        .HasColumnName("tamanho");
+
+                    b.HasKey("IdEmpresa");
+
+                    b.ToTable("empresa_comprovante", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_empresa_comprovante_content_type", "content_type IN ('application/pdf', 'image/jpeg', 'image/png')");
+
+                            t.HasCheckConstraint("ck_empresa_comprovante_status", "status IN ('EmAnalise', 'Aprovado', 'Recusado')");
+
+                            t.HasCheckConstraint("ck_empresa_comprovante_tamanho", "tamanho > 0");
                         });
                 });
 
@@ -590,6 +703,84 @@ namespace Itajobs_API.Migrations
                     b.ToTable("logs_projetos", (string)null);
                 });
 
+            modelBuilder.Entity("Itajobs_API.src.Models.MensagemContato", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Assunto")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("assunto");
+
+                    b.Property<string>("ChaveIdempotencia")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("chave_idempotencia");
+
+                    b.Property<string>("Corpo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("corpo");
+
+                    b.Property<DateTime>("CriadaEm")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criada_em")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("EnviadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviada_em");
+
+                    b.Property<int>("IdCandidato")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_candidato");
+
+                    b.Property<int>("IdEmpresa")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_empresa");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Tentativas")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("tentativas");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCandidato");
+
+                    b.HasIndex("IdEmpresa", "ChaveIdempotencia")
+                        .IsUnique()
+                        .HasDatabaseName("ux_mensagem_contato_idempotencia")
+                        .HasFilter("chave_idempotencia IS NOT NULL");
+
+                    b.HasIndex("IdEmpresa", "CriadaEm");
+
+                    b.ToTable("mensagem_contato", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_mensagem_contato_assunto", "btrim(assunto) <> ''");
+
+                            t.HasCheckConstraint("ck_mensagem_contato_corpo", "btrim(corpo) <> ''");
+
+                            t.HasCheckConstraint("ck_mensagem_contato_status", "status IN ('Pendente', 'Enviada', 'Falhou')");
+
+                            t.HasCheckConstraint("ck_mensagem_contato_tentativas", "tentativas >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Itajobs_API.src.Models.RecuperacaoSenha", b =>
                 {
                     b.Property<int>("Id")
@@ -808,6 +999,10 @@ namespace Itajobs_API.Migrations
                         .HasColumnType("text")
                         .HasColumnName("descricao");
 
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expira_em");
+
                     b.Property<int>("IdEmpresa")
                         .HasColumnType("integer")
                         .HasColumnName("id_empresa");
@@ -851,17 +1046,25 @@ namespace Itajobs_API.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("tipo_contrato");
 
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IdEmpresa");
 
                     b.HasIndex("Status", "DataPublicacao");
 
+                    b.HasIndex("Status", "ExpiraEm");
+
                     b.ToTable("vaga", null, t =>
                         {
                             t.HasCheckConstraint("ck_vaga_modalidade", "modalidade IS NULL OR modalidade IN ('Presencial', 'Hibrido', 'Remoto')");
 
-                            t.HasCheckConstraint("ck_vaga_remuneracao", "(salario IS NULL AND salario_minimo IS NULL AND salario_maximo IS NULL) OR (salario > 0 AND salario_minimo IS NULL AND salario_maximo IS NULL) OR (salario IS NULL AND salario_minimo > 0 AND salario_maximo >= salario_minimo)");
+                            t.HasCheckConstraint("ck_vaga_remuneracao", "(salario IS NULL AND salario_minimo IS NULL AND salario_maximo IS NULL) OR (salario IS NOT NULL AND salario > 0 AND salario_minimo IS NULL AND salario_maximo IS NULL) OR (salario IS NULL AND salario_minimo IS NOT NULL AND salario_maximo IS NOT NULL AND salario_minimo > 0 AND salario_maximo >= salario_minimo)");
 
                             t.HasCheckConstraint("ck_vaga_tipo_contrato", "tipo_contrato IN ('Clt', 'Pj', 'Estagio', 'Temporario', 'Aprendiz', 'Diaria')");
                         });
@@ -945,6 +1148,28 @@ namespace Itajobs_API.Migrations
                     b.Navigation("Candidato");
                 });
 
+            modelBuilder.Entity("Itajobs_API.src.Models.CurriculoAcesso", b =>
+                {
+                    b.HasOne("Itajobs_API.src.Models.UsuarioCandidato", null)
+                        .WithMany()
+                        .HasForeignKey("IdCandidato")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Itajobs_API.src.Models.Curriculo", null)
+                        .WithMany()
+                        .HasForeignKey("IdCurriculo")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Itajobs_API.src.Models.UsuarioEmpresa", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("IdEmpresa")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Empresa");
+                });
+
             modelBuilder.Entity("Itajobs_API.src.Models.CurriculoArquivo", b =>
                 {
                     b.HasOne("Itajobs_API.src.Models.Curriculo", null)
@@ -959,6 +1184,15 @@ namespace Itajobs_API.Migrations
                     b.HasOne("Itajobs_API.src.Models.UsuarioEmpresa", null)
                         .WithMany("Imagens")
                         .HasForeignKey("IdEmpresa")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Itajobs_API.src.Models.EmpresaComprovante", b =>
+                {
+                    b.HasOne("Itajobs_API.src.Models.UsuarioEmpresa", null)
+                        .WithOne()
+                        .HasForeignKey("Itajobs_API.src.Models.EmpresaComprovante", "IdEmpresa")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1028,6 +1262,25 @@ namespace Itajobs_API.Migrations
                         .HasForeignKey("IdCurriculo")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Itajobs_API.src.Models.MensagemContato", b =>
+                {
+                    b.HasOne("Itajobs_API.src.Models.UsuarioCandidato", "Candidato")
+                        .WithMany()
+                        .HasForeignKey("IdCandidato")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Itajobs_API.src.Models.UsuarioEmpresa", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("IdEmpresa")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidato");
+
+                    b.Navigation("Empresa");
                 });
 
             modelBuilder.Entity("Itajobs_API.src.Models.RecuperacaoSenha", b =>
