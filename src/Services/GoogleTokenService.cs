@@ -40,7 +40,7 @@ namespace Itajobs_API.src.Services
         public bool Configurado => _clientIds.Length > 0;
 
         /// <summary>401 se o token nao vale; 503 se o login com Google nao esta configurado.</summary>
-        public async Task<GoogleUsuario> ValidarAsync(string idToken)
+        public virtual async Task<GoogleUsuario> ValidarAsync(string idToken)
         {
             if (!Configurado)
             {

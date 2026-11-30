@@ -87,7 +87,10 @@ namespace Itajobs_API.Migrations
 
                     b.HasIndex("IdCandidato");
 
-                    b.ToTable("candidatura", (string)null);
+                    b.ToTable("candidatura", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_candidatura_status", "status IN ('Recebida', 'EmAnalise', 'Aprovada', 'Recusada', 'Retirada', 'Cancelada')");
+                        });
                 });
 
             modelBuilder.Entity("Itajobs_API.src.Models.Contato", b =>

@@ -230,3 +230,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Para os testes de integracao HTTP (WebApplicationFactory<Program>).
+public partial class Program;

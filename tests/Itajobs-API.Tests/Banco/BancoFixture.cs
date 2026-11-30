@@ -28,6 +28,9 @@ namespace Itajobs_API.Tests.Banco
 
         private string _conexaoAdmin = string.Empty;
 
+        /// <summary>Connection string do banco de testes (para subir a API inteira nos testes HTTP).</summary>
+        public string ConexaoTestes { get; private set; } = string.Empty;
+
         public async Task InitializeAsync()
         {
             var original = new NpgsqlConnectionStringBuilder(EnvLoader.BuildConnectionString())
@@ -39,6 +42,7 @@ namespace Itajobs_API.Tests.Banco
 
             _conexaoAdmin = new NpgsqlConnectionStringBuilder(original.ConnectionString) { Database = "postgres", Pooling = false }.ConnectionString;
             var conexaoTestes = new NpgsqlConnectionStringBuilder(original.ConnectionString) { Database = NomeBanco }.ConnectionString;
+            ConexaoTestes = conexaoTestes;
 
             await ExecutarAdminAsync($"DROP DATABASE IF EXISTS {NomeBanco} WITH (FORCE)");
             await ExecutarAdminAsync($"CREATE DATABASE {NomeBanco}");

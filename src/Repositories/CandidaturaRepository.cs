@@ -68,6 +68,21 @@ namespace Itajobs_API.src.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<bool> AlterarStatusSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus)
+        {
+            return await _context.Candidaturas
+                .Where(c => c.IdVaga == idVaga && c.IdCandidato == idCandidato && c.Status != status
+                    && c.Status != StatusCandidatura.Retirada && c.Status != StatusCandidatura.Cancelada)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(c => c.Status, status)
+                    .SetProperty(c => c.DataStatus, dataStatus)) > 0;
+        }
+
+        public Task<bool> EncerrarSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus)
+        {
+            return AlterarStatusSeAtivaAsync(idVaga, idCandidato, status, dataStatus);
+        }
+
         public async Task DeleteAsync(Candidatura candidatura)
         {
             _context.Candidaturas.Remove(candidatura);

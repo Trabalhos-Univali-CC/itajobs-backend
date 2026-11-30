@@ -376,7 +376,10 @@ namespace Itajobs_API.src.Data
             // *:* vaga <-> candidato
             modelBuilder.Entity<Candidatura>(entidade =>
             {
-                entidade.ToTable("candidatura");
+                // RN07: a chave (vaga, candidato) vale para o historico todo; desistir grava
+                // Retirada/Cancelada em vez de apagar a linha.
+                entidade.ToTable("candidatura", t => t.HasCheckConstraint("ck_candidatura_status",
+                    "status IN ('Recebida', 'EmAnalise', 'Aprovada', 'Recusada', 'Retirada', 'Cancelada')"));
                 entidade.HasKey(c => new { c.IdVaga, c.IdCandidato });
 
                 entidade.Property(c => c.DataCandidatura)

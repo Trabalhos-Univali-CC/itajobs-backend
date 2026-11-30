@@ -12,7 +12,10 @@ namespace Itajobs_API.src.Services
     /// <list type="bullet">
     /// <item>A vaga e o candidato precisam existir.</item>
     /// <item>O candidato so se candidata depois de criar o curriculo.</item>
-    /// <item>O mesmo candidato nao se candidata duas vezes a mesma vaga.</item>
+    /// <item>RN07: uma candidatura por vaga e candidato ao longo do historico. Desistir (candidato)
+    /// ou cancelar (empresa) nao apaga: grava "retirada"/"cancelada" com a data, a pessoa sai da
+    /// selecao e nao pode se candidatar de novo a mesma vaga.</item>
+    /// <item>A avaliacao da empresa continua liberada para quem se candidatou, mesmo que tenha retirado.</item>
     /// <item>Vaga encerrada ou vencida nao aceita candidatura nova, nem por acesso direto. A conferencia final e feita com a vaga travada no banco.</item>
     /// <item>A candidatura nasce "recebida"; so a empresa dona da vaga muda o status.</item>
     /// </list>
@@ -38,8 +41,16 @@ namespace Itajobs_API.src.Services
 
         private DateTime Agora => VagaService.AgoraUtc(_relogio);
 
-        /// <summary><c>null</c> = vaga nao encontrada. <paramref name="status"/> <c>null</c> traz todas.</summary>
-        public async Task<List<CandidaturaDTO>?> GetByVagaAsync(int idVaga, StatusCandidatura? status = null)
+        /// <summary>Retirada (pelo candidato) e Cancelada (pela empresa): a participacao acabou.</summary>
+        public static bool Encerrada(StatusCandidatura status) =>
+            status is StatusCandidatura.Retirada or StatusCandidatura.Cancelada;
+
+        /// <summary>
+        /// <c>null</c> = vaga nao encontrada. Sem <paramref name="status"/>, traz quem ainda
+        /// participa da selecao; com <paramref name="historico"/>, traz tambem as retiradas e
+        /// canceladas.
+        /// </summary>
+        public async Task<List<CandidaturaDTO>?> GetByVagaAsync(int idVaga, StatusCandidatura? status = null, bool historico = false)
         {
             if (await _vagaRepository.GetByIdAsync(idVaga) is null)
             {
@@ -47,6 +58,11 @@ namespace Itajobs_API.src.Services
             }
 
             var candidaturas = await _repository.GetByVagaAsync(idVaga, status);
+            if (status is null && !historico)
+            {
+                candidaturas = candidaturas.Where(c => !Encerrada(c.Status)).ToList();
+            }
+
             var agora = Agora;
             return candidaturas.Select(c => ToDTO(c, agora)).ToList();
         }
@@ -91,10 +107,13 @@ namespace Itajobs_API.src.Services
                     "O candidato precisa cadastrar um curriculo antes de se candidatar.");
             }
 
-            if (await _repository.GetAsync(idVaga, idCandidato) is not null)
+            // RN07: uma candidatura por vaga ao longo do historico. A retirada/cancelamento
+            // fica gravada e tambem impede uma nova inscricao.
+            if (await _repository.GetAsync(idVaga, idCandidato) is { } existente)
             {
-                throw new RegraNegocioException(TipoErro.Conflito,
-                    "O candidato ja se candidatou a esta vaga.");
+                throw new RegraNegocioException(TipoErro.Conflito, Encerrada(existente.Status)
+                    ? "O candidato ja se candidatou a esta vaga e a candidatura foi encerrada. Nao e possivel se candidatar de novo."
+                    : "O candidato ja se candidatou a esta vaga.");
             }
 
             var candidatura = new Candidatura
@@ -117,35 +136,53 @@ namespace Itajobs_API.src.Services
             return ToDTO(criada, Agora);
         }
 
-        /// <summary><c>null</c> = o candidato nao se candidatou a esta vaga.</summary>
+        /// <summary>
+        /// A empresa muda o andamento (recebida, emAnalise, aprovada, recusada).
+        /// <c>null</c> = o candidato nao se candidatou a esta vaga.
+        /// </summary>
         public async Task<CandidaturaDTO?> AlterarStatusAsync(int idVaga, int idCandidato, StatusCandidatura status)
         {
+            if (Encerrada(status))
+            {
+                throw new RegraNegocioException(TipoErro.Invalido,
+                    "Para retirar ou cancelar a candidatura, use DELETE /api/vaga/{idVaga}/candidaturas/{idCandidato}.");
+            }
+
+            // UPDATE condicional: so muda se ainda esta ativa. Se o candidato retirar ao
+            // mesmo tempo, a retirada nao e desfeita por um "aprovada" gravado depois.
+            await _repository.AlterarStatusSeAtivaAsync(idVaga, idCandidato, status, Relogio.Agora);
+
             var candidatura = await _repository.GetAsync(idVaga, idCandidato);
             if (candidatura is null)
             {
                 return null;
             }
 
-            if (candidatura.Status != status)
+            if (Encerrada(candidatura.Status))
             {
-                candidatura.Status = status;
-                candidatura.DataStatus = Relogio.Agora;
-                await _repository.UpdateAsync(candidatura);
+                throw new RegraNegocioException(TipoErro.Conflito,
+                    "Esta candidatura foi retirada ou cancelada e nao participa mais da selecao.");
             }
 
             return ToDTO(candidatura, Agora);
         }
 
-        public async Task<bool> DeleteAsync(int idVaga, int idCandidato)
+        /// <summary>
+        /// Encerra a participacao, sem apagar (RN07): pelo candidato vira "retirada"; pela
+        /// empresa dona da vaga, "cancelada". Repetir nao muda nada. <c>false</c> = o
+        /// candidato nao se candidatou a esta vaga.
+        /// </summary>
+        public async Task<bool> EncerrarAsync(int idVaga, int idCandidato, UsuarioLogado quem)
         {
-            var candidatura = await _repository.GetAsync(idVaga, idCandidato);
-            if (candidatura is null)
+            var novoStatus = quem.EhCandidato(idCandidato) ? StatusCandidatura.Retirada : StatusCandidatura.Cancelada;
+
+            if (await _repository.EncerrarSeAtivaAsync(idVaga, idCandidato, novoStatus, Relogio.Agora))
             {
-                return false;
+                return true;
             }
 
-            await _repository.DeleteAsync(candidatura);
-            return true;
+            // Nada mudou: ou nao existe, ou ja estava encerrada (resposta igual a primeira vez).
+            return await _repository.GetAsync(idVaga, idCandidato) is not null;
         }
 
         /// <summary>Recusa vaga encerrada ou com o prazo vencido agora.</summary>

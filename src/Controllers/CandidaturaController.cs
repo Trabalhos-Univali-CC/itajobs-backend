@@ -12,7 +12,7 @@ namespace Itajobs_API.src.Controllers
     /// <remarks>
     /// Acesso: as candidaturas de uma vaga e a mudanca de status, so a empresa dona;
     /// as de um candidato, so ele; candidatar, so o proprio candidato; desistir, o
-    /// candidato ou a empresa dona da vaga.
+    /// candidato ou a empresa dona da vaga (o DELETE nao apaga: encerra, ver RN07).
     /// </remarks>
     [ApiController]
     public class CandidaturaController : ControllerBase
@@ -26,9 +26,12 @@ namespace Itajobs_API.src.Controllers
             _vagaService = vagaService;
         }
 
-        /// <summary>GET /api/vaga/5/candidaturas?status=emAnalise</summary>
+        /// <summary>
+        /// GET /api/vaga/5/candidaturas?status=emAnalise. Sem filtro, so quem ainda participa
+        /// da selecao; <c>?historico=true</c> inclui as retiradas e canceladas.
+        /// </summary>
         [HttpGet("api/vaga/{idVaga:int}/candidaturas")]
-        public async Task<IActionResult> GetByVaga(int idVaga, [FromQuery] StatusCandidatura? status)
+        public async Task<IActionResult> GetByVaga(int idVaga, [FromQuery] StatusCandidatura? status, [FromQuery] bool historico = false)
         {
             var vaga = await _vagaService.GetByIdAsync(idVaga);
             if (vaga is null)
@@ -38,7 +41,7 @@ namespace Itajobs_API.src.Controllers
 
             UsuarioLogado.Exigir(User.Usuario().EhEmpresa(vaga.IdEmpresa));
 
-            var candidaturas = await _service.GetByVagaAsync(idVaga, status);
+            var candidaturas = await _service.GetByVagaAsync(idVaga, status, historico);
             if (candidaturas is null)
             {
                 return NotFound(new { mensagem = $"Vaga {idVaga} nao encontrada." });
@@ -106,7 +109,8 @@ namespace Itajobs_API.src.Controllers
             var vaga = await _vagaService.GetByIdAsync(idVaga);
             UsuarioLogado.Exigir(usuario.EhCandidato(idCandidato) || (vaga is not null && usuario.EhEmpresa(vaga.IdEmpresa)));
 
-            if (!await _service.DeleteAsync(idVaga, idCandidato))
+            // Nao apaga (RN07): grava "retirada" (candidato) ou "cancelada" (empresa).
+            if (!await _service.EncerrarAsync(idVaga, idCandidato, usuario))
             {
                 return NotFound(new { mensagem = $"O candidato {idCandidato} nao se candidatou a vaga {idVaga}." });
             }

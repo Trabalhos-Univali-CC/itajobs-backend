@@ -18,6 +18,8 @@ namespace Itajobs_API.src.Services
     /// <item>O endereco precisa ser de Itajai/SC (ver <see cref="EnderecoService"/>).</item>
     /// <item>A nota e a media das avaliacoes dos candidatos (ver <see cref="AvaliacaoService"/>); nao se edita aqui.</item>
     /// <item>Apagar a empresa apaga endereco, contato, vagas, as candidaturas dessas vagas e as avaliacoes.</item>
+    /// <item>RN09 na exclusao da conta: enquanto houver vaga no prazo (aberta ou fechada a mao), a
+    /// conta nao e excluida (409), porque isso excluiria a vaga antes do vencimento.</item>
     /// </list>
     /// </remarks>
     public class EmpresaService
@@ -26,17 +28,23 @@ namespace Itajobs_API.src.Services
         private readonly ICandidatoRepository _candidatoRepository;
         private readonly EnderecoService _enderecoService;
         private readonly IEmpresaComprovanteRepository _comprovanteRepository;
+        private readonly IVagaRepository _vagaRepository;
+        private readonly TimeProvider _relogio;
 
         public EmpresaService(
             IEmpresaRepository repository,
             ICandidatoRepository candidatoRepository,
             EnderecoService enderecoService,
-            IEmpresaComprovanteRepository comprovanteRepository)
+            IEmpresaComprovanteRepository comprovanteRepository,
+            IVagaRepository vagaRepository,
+            TimeProvider relogio)
         {
             _repository = repository;
             _candidatoRepository = candidatoRepository;
             _enderecoService = enderecoService;
             _comprovanteRepository = comprovanteRepository;
+            _vagaRepository = vagaRepository;
+            _relogio = relogio;
         }
 
         public async Task<List<EmpresaDTO>> GetAllAsync()
@@ -117,6 +125,15 @@ namespace Itajobs_API.src.Services
             if (empresa is null)
             {
                 return false;
+            }
+
+            if (await _vagaRepository.UltimoVencimentoNoPrazoAsync(id, VagaService.AgoraUtc(_relogio)) is { } ultimo)
+            {
+                var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(ultimo, DateTimeKind.Utc),
+                    TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo"));
+                throw new RegraNegocioException(TipoErro.Conflito,
+                    $"A empresa tem vagas dentro do prazo (a ultima vence em {local:dd/MM/yyyy HH:mm}). "
+                    + "A conta so pode ser excluida depois do vencimento de todas as vagas.");
             }
 
             await _repository.DeleteAsync(empresa);

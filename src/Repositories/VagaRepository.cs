@@ -124,6 +124,13 @@ namespace Itajobs_API.src.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<DateTime?> UltimoVencimentoNoPrazoAsync(int idEmpresa, DateTime agoraUtc)
+        {
+            return await _context.Vagas
+                .Where(v => v.IdEmpresa == idEmpresa && v.ExpiraEm > agoraUtc)
+                .MaxAsync(v => (DateTime?)v.ExpiraEm);
+        }
+
         public async Task<int> EncerrarVencidasAsync(DateTime agoraUtc)
         {
             return await _context.Vagas

@@ -43,5 +43,11 @@ namespace Itajobs_API.src.Repositories
         /// efeito duplicado. Devolve quantas mudaram.
         /// </summary>
         Task<int> EncerrarVencidasAsync(DateTime agoraUtc);
+
+        /// <summary>
+        /// O vencimento mais distante entre as vagas da empresa ainda no prazo (abertas ou
+        /// fechadas a mao). <c>null</c> = nenhuma vaga no prazo.
+        /// </summary>
+        Task<DateTime?> UltimoVencimentoNoPrazoAsync(int idEmpresa, DateTime agoraUtc);
     }
 }

@@ -32,6 +32,18 @@ namespace Itajobs_API.src.Repositories
 
         Task UpdateAsync(Candidatura candidatura);
 
+        /// <summary>
+        /// Muda o status num UPDATE so, se a candidatura ainda esta ativa (nao retirada nem
+        /// cancelada) e o status e outro. <c>false</c> = nada mudou.
+        /// </summary>
+        Task<bool> AlterarStatusSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus);
+
+        /// <summary>
+        /// Grava "retirada" ou "cancelada" num UPDATE so, se ainda esta ativa. <c>false</c> =
+        /// nada mudou (nao existe ou ja estava encerrada).
+        /// </summary>
+        Task<bool> EncerrarSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus);
+
         Task DeleteAsync(Candidatura candidatura);
     }
 }

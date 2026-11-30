@@ -17,3 +17,6 @@ obj/
 .vscode/
 *.user
 *.suo
+
+# Resultados brutos dos testes (o relatorio de cobertura fica em docs/testes/).
+TestResults/

@@ -228,7 +228,7 @@ Erro de validacao do DTO (400), com os campos que falharam:
 | `modalidade` (vaga)        | `presencial`, `hibrido`, `remoto` (opcional)                   |
 | `tipo` (imagem da empresa) | `logo`, `banner`, `galeria`                                    |
 | `status` (vaga)            | `aberta`, `encerrada`                                          |
-| `status` (candidatura)     | `recebida`, `emAnalise`, `aprovada`, `recusada`                |
+| `status` (candidatura)     | `recebida`, `emAnalise`, `aprovada`, `recusada`, `retirada`, `cancelada` |
 | `nivel` (formacao)         | `fundamental`, `medio`, `tecnico`, `superior`, `posGraduacao`  |
 | `nivel` (idioma)           | `basico`, `intermediario`, `avancado`, `fluente`, `nativo`     |
 | `tipo` (arquivo)           | `pdf`, `foto`                                                  |
@@ -383,7 +383,8 @@ Erro de validacao do DTO (400), com os campos que falharam:
   (link http/https), `linkedin` ate 255 (link do linkedin.com).
 - **`nota`** nao se edita: e a media das [avaliacoes](#avaliacoes--apiempresaidempresaavaliacoes).
 - **DELETE:** apaga junto endereco, contato, vagas, as candidaturas delas, as
-  avaliacoes e as imagens.
+  avaliacoes e as imagens. **RN09:** enquanto a empresa tiver vaga dentro do prazo
+  (aberta ou fechada a mao), responde 409 com a data do ultimo vencimento.
 
 ```jsonc
 // POST /api/empresa
@@ -592,7 +593,14 @@ A candidatura nao tem id proprio: e o par (vaga, candidato).
 - **`statusVaga`:** `encerrada` tambem quando o prazo venceu.
 - **Status:** nasce `recebida`; a empresa dona muda para `emAnalise`, `aprovada` ou
   `recusada`. `dataStatus` guarda a ultima mudanca.
-- **GET da vaga:** `?status=emAnalise` filtra; sem o parametro, vem todas.
+- **RN07 (uma candidatura por vaga, no historico todo):** o DELETE **nao apaga**. Pelo
+  candidato grava `retirada`; pela empresa dona, `cancelada`, com `dataStatus`. A pessoa
+  sai da selecao, a candidatura continua no historico dela e uma nova inscricao na
+  mesma vaga da 409. Repetir o DELETE responde 204 sem mudar nada. Candidatura retirada
+  ou cancelada nao muda mais de status (409), e `retirada`/`cancelada` nao entram pelo
+  PATCH (400). A avaliacao da empresa continua liberada para quem se candidatou.
+- **GET da vaga:** sem parametro, so quem ainda participa da selecao; `?status=...`
+  filtra; `?historico=true` inclui as retiradas e canceladas.
 
 ```jsonc
 // POST /api/vaga/5/candidaturas
@@ -757,6 +765,12 @@ curl -X PUT http://localhost:8080/api/curriculo/2/arquivos/pdf \
   -H "Authorization: Bearer $TOKEN" -F "arquivo=@curriculo.pdf"
 ```
 
+### Saude — `/api/saude` (RNF03)
+
+`GET /api/saude`, publico: 200 `{ "status": "ok", "banco": "ok", "tempoMs": 3, ... }` com
+a API e o banco no ar; 503 se o banco nao responde (espera ate 5 s). Para o monitor
+externo de disponibilidade contar so 200 como "no ar".
+
 ## Rodando
 
 ```bash
@@ -771,7 +785,10 @@ Dev: `http://localhost:8080` — OpenAPI em `/openapi/v1.json`, requests de test
 ```bash
 dotnet test                                   # todos
 dotnet test --filter "Categoria!=Banco"       # so os de unidade (sem Postgres)
+pwsh tests/cobertura.ps1                      # unidade + relatorio de cobertura (docs/testes/)
 ```
+
+Resultados, cobertura e o que cada arquivo testa: [docs/testes/README.md](docs/testes/README.md).
 
 - **`Unidade/`**: regras dos Services com repositorios simulados (NSubstitute) e relogio
   falso: prazo e vencimento de vagas, candidatura, visibilidade do curriculo, mensagens,
@@ -797,6 +814,8 @@ dotnet test --filter "Categoria!=Banco"       # so os de unidade (sem Postgres)
 | Mensagem repetida (mesma `chaveIdempotencia`)         | indice unico (empresa, chave) + reenvio reservado por UPDATE | um e-mail so            |
 | Rotina de encerramento em varias instancias           | UPDATE condicional (`status = 'Aberta' AND expira_em <= agora`) | cada vaga encerrada uma vez |
 | Comprovante enviado duas vezes ao mesmo tempo         | `INSERT ... ON CONFLICT`                                     | fica um, sem erro       |
+| Empresa aprova enquanto o candidato desiste (RN07)    | UPDATE condicional (so muda candidatura ativa)               | termina sempre `retirada`; a aprovacao tardia recebe 409 |
+| Rotina de vencimento e candidaturas no mesmo instante | `FOR SHARE` na vaga + prazo conferido com a trava            | nada entra depois do prazo |
 
 ### Em producao / com muitos usuarios
 

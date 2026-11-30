@@ -48,13 +48,21 @@ namespace Itajobs_API.src.Models
         Escala
     }
 
-    /// <summary>Andamento da candidatura, controlado pela empresa dona da vaga.</summary>
+    /// <summary>
+    /// Andamento da candidatura. Os quatro primeiros sao controlados pela empresa dona da
+    /// vaga. Retirada e Cancelada encerram a participacao (RN07): a linha fica no
+    /// historico e o candidato nao se candidata de novo a mesma vaga.
+    /// </summary>
     public enum StatusCandidatura
     {
         Recebida,
         EmAnalise,
         Aprovada,
-        Recusada
+        Recusada,
+        /// <summary>O candidato desistiu.</summary>
+        Retirada,
+        /// <summary>A empresa dona da vaga cancelou.</summary>
+        Cancelada
     }
 
     public enum NivelFormacao
