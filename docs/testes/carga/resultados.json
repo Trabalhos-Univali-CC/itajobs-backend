@@ -1,0 +1,1039 @@
+{
+  "opcoes": {
+    "Alvo": "http://localhost:5176",
+    "Niveis": [
+      50,
+      100,
+      200,
+      500,
+      1000
+    ],
+    "Segundos": 20,
+    "Saida": "docs/testes/carga",
+    "AbrirRelatorio": false
+  },
+  "resultados": [
+    {
+      "Usuarios": 50,
+      "Total": 34645,
+      "Vazao": 1725.5282048778981,
+      "Medio": 28.196247836628736,
+      "P50": 19.2878,
+      "P95": 85.0135,
+      "P99": 226.1052,
+      "Max": 542.6087,
+      "TaxaErro": 0,
+      "PorAcao": [
+        {
+          "Nome": "Buscar vagas",
+          "Total": 10336,
+          "Medio": 21.69387447755417,
+          "P95": 40.8246,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Filtrar vagas",
+          "Total": 5270,
+          "Medio": 20.796375142314957,
+          "P95": 39.7684,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Detalhe da vaga",
+          "Total": 8600,
+          "Medio": 19.209229453488316,
+          "P95": 36.7278,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Sessao (auth/me)",
+          "Total": 3500,
+          "Medio": 16.241743342857156,
+          "P95": 32.9857,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Ver curriculo",
+          "Total": 3501,
+          "Medio": 25.515257840616904,
+          "P95": 45.1683,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Minhas candidaturas",
+          "Total": 1713,
+          "Medio": 20.45548161120839,
+          "P95": 38.7153,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Login",
+          "Total": 1725,
+          "Medio": 171.95338550724662,
+          "P95": 327.06,
+          "TaxaErro": 0
+        }
+      ]
+    },
+    {
+      "Usuarios": 100,
+      "Total": 34429,
+      "Vazao": 1707.4688438513665,
+      "Medio": 56.88915389642462,
+      "P50": 46.655,
+      "P95": 129.5625,
+      "P99": 290.7033,
+      "Max": 756.9884,
+      "TaxaErro": 0,
+      "PorAcao": [
+        {
+          "Nome": "Buscar vagas",
+          "Total": 10327,
+          "Medio": 49.383446635034424,
+          "P95": 90.3351,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Filtrar vagas",
+          "Total": 5168,
+          "Medio": 48.18481994969051,
+          "P95": 88.4015,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Detalhe da vaga",
+          "Total": 8535,
+          "Medio": 46.95753019332165,
+          "P95": 87.2304,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Sessao (auth/me)",
+          "Total": 3581,
+          "Medio": 42.505418011728445,
+          "P95": 79.8687,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Ver curriculo",
+          "Total": 3380,
+          "Medio": 53.76150926035494,
+          "P95": 94.5128,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Minhas candidaturas",
+          "Total": 1713,
+          "Medio": 48.057760595446645,
+          "P95": 89.0741,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Login",
+          "Total": 1725,
+          "Medio": 221.79907785507265,
+          "P95": 443.0807,
+          "TaxaErro": 0
+        }
+      ]
+    },
+    {
+      "Usuarios": 200,
+      "Total": 35895,
+      "Vazao": 1776.8715977388829,
+      "Medio": 108.87687632539368,
+      "P50": 99.8027,
+      "P95": 183.6137,
+      "P99": 410.2998,
+      "Max": 1030.5596,
+      "TaxaErro": 0,
+      "PorAcao": [
+        {
+          "Nome": "Buscar vagas",
+          "Total": 10845,
+          "Medio": 99.85865102812309,
+          "P95": 151.79,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Filtrar vagas",
+          "Total": 5223,
+          "Medio": 98.82958451081755,
+          "P95": 151.5714,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Detalhe da vaga",
+          "Total": 9008,
+          "Medio": 96.78984865674956,
+          "P95": 148.8472,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Sessao (auth/me)",
+          "Total": 3684,
+          "Medio": 92.88324435396285,
+          "P95": 146.4149,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Ver curriculo",
+          "Total": 3571,
+          "Medio": 103.88268333800052,
+          "P95": 159.5036,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Minhas candidaturas",
+          "Total": 1791,
+          "Medio": 97.0954927414853,
+          "P95": 150.1225,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Login",
+          "Total": 1773,
+          "Medio": 310.23889836435393,
+          "P95": 735.8317,
+          "TaxaErro": 0
+        }
+      ]
+    },
+    {
+      "Usuarios": 500,
+      "Total": 36634,
+      "Vazao": 1805.0491532218493,
+      "Medio": 267.60097385761884,
+      "P50": 269.4129,
+      "P95": 399.752,
+      "P99": 562.7273,
+      "Max": 1364.572,
+      "TaxaErro": 0,
+      "PorAcao": [
+        {
+          "Nome": "Buscar vagas",
+          "Total": 10856,
+          "Medio": 280.3738696389095,
+          "P95": 396.308,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Filtrar vagas",
+          "Total": 5453,
+          "Medio": 278.7057360718867,
+          "P95": 392.929,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Detalhe da vaga",
+          "Total": 9169,
+          "Medio": 231.95466717199176,
+          "P95": 345.9627,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Sessao (auth/me)",
+          "Total": 3715,
+          "Medio": 190.125520296097,
+          "P95": 342.7587,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Ver curriculo",
+          "Total": 3735,
+          "Medio": 283.6952339491293,
+          "P95": 398.732,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Minhas candidaturas",
+          "Total": 1915,
+          "Medio": 276.5328863707573,
+          "P95": 389.6072,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Login",
+          "Total": 1791,
+          "Medio": 456.45010681183646,
+          "P95": 951.3403,
+          "TaxaErro": 0
+        }
+      ]
+    },
+    {
+      "Usuarios": 1000,
+      "Total": 36749,
+      "Vazao": 1788.5779481971488,
+      "Medio": 537.9138746632556,
+      "P50": 601.481,
+      "P95": 815.1551,
+      "P99": 930.0363,
+      "Max": 1750.5458,
+      "TaxaErro": 0,
+      "PorAcao": [
+        {
+          "Nome": "Buscar vagas",
+          "Total": 10991,
+          "Medio": 671.9488831680492,
+          "P95": 833.7595,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Filtrar vagas",
+          "Total": 5528,
+          "Medio": 675.4771362879869,
+          "P95": 835.8541,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Detalhe da vaga",
+          "Total": 9228,
+          "Medio": 375.48076094495127,
+          "P95": 476.3483,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Sessao (auth/me)",
+          "Total": 3668,
+          "Medio": 80.18767033805881,
+          "P95": 284.4309,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Ver curriculo",
+          "Total": 3682,
+          "Medio": 677.7072819391612,
+          "P95": 837.2365,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Minhas candidaturas",
+          "Total": 1835,
+          "Medio": 667.5908717711164,
+          "P95": 830.5418,
+          "TaxaErro": 0
+        },
+        {
+          "Nome": "Login",
+          "Total": 1817,
+          "Medio": 643.344467308751,
+          "P95": 1424.3804,
+          "TaxaErro": 0
+        }
+      ]
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "Segundo": 4.0980605,
+      "Usuarios": 50,
+      "Vazao": 1082,
+      "P95": 88.0603,
+      "Erros": 0
+    },
+    {
+      "Segundo": 5.0886048,
+      "Usuarios": 50,
+      "Vazao": 1660,
+      "P95": 43.9368,
+      "Erros": 0
+    },
+    {
+      "Segundo": 6.0982097,
+      "Usuarios": 50,
+      "Vazao": 1780,
+      "P95": 64.5566,
+      "Erros": 0
+    },
+    {
+      "Segundo": 7.0858478,
+      "Usuarios": 50,
+      "Vazao": 1713,
+      "P95": 116.4861,
+      "Erros": 0
+    },
+    {
+      "Segundo": 8.0872663,
+      "Usuarios": 50,
+      "Vazao": 1782,
+      "P95": 115.8477,
+      "Erros": 0
+    },
+    {
+      "Segundo": 9.0956549,
+      "Usuarios": 50,
+      "Vazao": 2056,
+      "P95": 43.1274,
+      "Erros": 0
+    },
+    {
+      "Segundo": 10.0968425,
+      "Usuarios": 50,
+      "Vazao": 1693,
+      "P95": 122.0617,
+      "Erros": 0
+    },
+    {
+      "Segundo": 11.0908508,
+      "Usuarios": 50,
+      "Vazao": 1927,
+      "P95": 48.3409,
+      "Erros": 0
+    },
+    {
+      "Segundo": 12.173505,
+      "Usuarios": 50,
+      "Vazao": 1924,
+      "P95": 119.4298,
+      "Erros": 0
+    },
+    {
+      "Segundo": 13.0998605,
+      "Usuarios": 50,
+      "Vazao": 1457,
+      "P95": 123.5788,
+      "Erros": 0
+    },
+    {
+      "Segundo": 14.085136,
+      "Usuarios": 50,
+      "Vazao": 1838,
+      "P95": 64.0768,
+      "Erros": 0
+    },
+    {
+      "Segundo": 15.1069621,
+      "Usuarios": 50,
+      "Vazao": 1958,
+      "P95": 56.494,
+      "Erros": 0
+    },
+    {
+      "Segundo": 16.1154838,
+      "Usuarios": 50,
+      "Vazao": 1971,
+      "P95": 53.6969,
+      "Erros": 0
+    },
+    {
+      "Segundo": 17.0976852,
+      "Usuarios": 50,
+      "Vazao": 1647,
+      "P95": 120.1485,
+      "Erros": 0
+    },
+    {
+      "Segundo": 18.0866545,
+      "Usuarios": 50,
+      "Vazao": 1958,
+      "P95": 47.5219,
+      "Erros": 0
+    },
+    {
+      "Segundo": 19.0886863,
+      "Usuarios": 50,
+      "Vazao": 1703,
+      "P95": 119.4954,
+      "Erros": 0
+    },
+    {
+      "Segundo": 20.1012462,
+      "Usuarios": 50,
+      "Vazao": 1590,
+      "P95": 66.4084,
+      "Erros": 0
+    },
+    {
+      "Segundo": 21.0992665,
+      "Usuarios": 50,
+      "Vazao": 1434,
+      "P95": 123.3466,
+      "Erros": 0
+    },
+    {
+      "Segundo": 22.1054208,
+      "Usuarios": 50,
+      "Vazao": 1663,
+      "P95": 66.7718,
+      "Erros": 0
+    },
+    {
+      "Segundo": 23.0853002,
+      "Usuarios": 50,
+      "Vazao": 1759,
+      "P95": 51.838,
+      "Erros": 0
+    },
+    {
+      "Segundo": 27.2394944,
+      "Usuarios": 100,
+      "Vazao": 1557,
+      "P95": 97.643,
+      "Erros": 0
+    },
+    {
+      "Segundo": 28.241767,
+      "Usuarios": 100,
+      "Vazao": 1890,
+      "P95": 108.7932,
+      "Erros": 0
+    },
+    {
+      "Segundo": 29.2408928,
+      "Usuarios": 100,
+      "Vazao": 1630,
+      "P95": 143.5042,
+      "Erros": 0
+    },
+    {
+      "Segundo": 30.2693688,
+      "Usuarios": 100,
+      "Vazao": 1808,
+      "P95": 136.3405,
+      "Erros": 0
+    },
+    {
+      "Segundo": 31.2443709,
+      "Usuarios": 100,
+      "Vazao": 1404,
+      "P95": 146.6877,
+      "Erros": 0
+    },
+    {
+      "Segundo": 32.2467394,
+      "Usuarios": 100,
+      "Vazao": 1689,
+      "P95": 145.8824,
+      "Erros": 0
+    },
+    {
+      "Segundo": 33.2809114,
+      "Usuarios": 100,
+      "Vazao": 1975,
+      "P95": 91.0881,
+      "Erros": 0
+    },
+    {
+      "Segundo": 34.2588862,
+      "Usuarios": 100,
+      "Vazao": 1873,
+      "P95": 87.5676,
+      "Erros": 0
+    },
+    {
+      "Segundo": 35.2428986,
+      "Usuarios": 100,
+      "Vazao": 1799,
+      "P95": 116.4135,
+      "Erros": 0
+    },
+    {
+      "Segundo": 36.2466971,
+      "Usuarios": 100,
+      "Vazao": 1826,
+      "P95": 127.6814,
+      "Erros": 0
+    },
+    {
+      "Segundo": 37.2505153,
+      "Usuarios": 100,
+      "Vazao": 1784,
+      "P95": 104.7529,
+      "Erros": 0
+    },
+    {
+      "Segundo": 38.2553385,
+      "Usuarios": 100,
+      "Vazao": 1621,
+      "P95": 149.8876,
+      "Erros": 0
+    },
+    {
+      "Segundo": 39.2444184,
+      "Usuarios": 100,
+      "Vazao": 1670,
+      "P95": 146.9592,
+      "Erros": 0
+    },
+    {
+      "Segundo": 40.2484209,
+      "Usuarios": 100,
+      "Vazao": 1802,
+      "P95": 99.6374,
+      "Erros": 0
+    },
+    {
+      "Segundo": 41.2550374,
+      "Usuarios": 100,
+      "Vazao": 1423,
+      "P95": 153.7355,
+      "Erros": 0
+    },
+    {
+      "Segundo": 42.2538057,
+      "Usuarios": 100,
+      "Vazao": 1625,
+      "P95": 131.002,
+      "Erros": 0
+    },
+    {
+      "Segundo": 43.2413144,
+      "Usuarios": 100,
+      "Vazao": 1764,
+      "P95": 93.9294,
+      "Erros": 0
+    },
+    {
+      "Segundo": 44.3967133,
+      "Usuarios": 100,
+      "Vazao": 1754,
+      "P95": 147.9668,
+      "Erros": 0
+    },
+    {
+      "Segundo": 45.2411998,
+      "Usuarios": 100,
+      "Vazao": 1653,
+      "P95": 105.6785,
+      "Erros": 0
+    },
+    {
+      "Segundo": 46.2467904,
+      "Usuarios": 100,
+      "Vazao": 1782,
+      "P95": 127.7642,
+      "Erros": 0
+    },
+    {
+      "Segundo": 50.454336,
+      "Usuarios": 200,
+      "Vazao": 1670,
+      "P95": 112.8955,
+      "Erros": 0
+    },
+    {
+      "Segundo": 51.4824161,
+      "Usuarios": 200,
+      "Vazao": 1733,
+      "P95": 170.1413,
+      "Erros": 0
+    },
+    {
+      "Segundo": 52.4773974,
+      "Usuarios": 200,
+      "Vazao": 1640,
+      "P95": 188.9617,
+      "Erros": 0
+    },
+    {
+      "Segundo": 53.5163606,
+      "Usuarios": 200,
+      "Vazao": 2091,
+      "P95": 184.5779,
+      "Erros": 0
+    },
+    {
+      "Segundo": 54.4910824,
+      "Usuarios": 200,
+      "Vazao": 1465,
+      "P95": 193.4432,
+      "Erros": 0
+    },
+    {
+      "Segundo": 55.4787891,
+      "Usuarios": 200,
+      "Vazao": 1778,
+      "P95": 191.4507,
+      "Erros": 0
+    },
+    {
+      "Segundo": 56.5041495,
+      "Usuarios": 200,
+      "Vazao": 1519,
+      "P95": 208.1806,
+      "Erros": 0
+    },
+    {
+      "Segundo": 57.4790685,
+      "Usuarios": 200,
+      "Vazao": 1705,
+      "P95": 171.7821,
+      "Erros": 0
+    },
+    {
+      "Segundo": 58.4769276,
+      "Usuarios": 200,
+      "Vazao": 1587,
+      "P95": 187.409,
+      "Erros": 0
+    },
+    {
+      "Segundo": 59.5144255,
+      "Usuarios": 200,
+      "Vazao": 1988,
+      "P95": 159.8158,
+      "Erros": 0
+    },
+    {
+      "Segundo": 60.4678062,
+      "Usuarios": 200,
+      "Vazao": 1756,
+      "P95": 169.0976,
+      "Erros": 0
+    },
+    {
+      "Segundo": 61.4924238,
+      "Usuarios": 200,
+      "Vazao": 1892,
+      "P95": 160.6414,
+      "Erros": 0
+    },
+    {
+      "Segundo": 62.4864958,
+      "Usuarios": 200,
+      "Vazao": 2070,
+      "P95": 160.8127,
+      "Erros": 0
+    },
+    {
+      "Segundo": 63.4658085,
+      "Usuarios": 200,
+      "Vazao": 1692,
+      "P95": 196.2,
+      "Erros": 0
+    },
+    {
+      "Segundo": 64.4659383,
+      "Usuarios": 200,
+      "Vazao": 1985,
+      "P95": 153.2352,
+      "Erros": 0
+    },
+    {
+      "Segundo": 65.5218804,
+      "Usuarios": 200,
+      "Vazao": 1905,
+      "P95": 200.5737,
+      "Erros": 0
+    },
+    {
+      "Segundo": 66.4866601,
+      "Usuarios": 200,
+      "Vazao": 1937,
+      "P95": 156.1665,
+      "Erros": 0
+    },
+    {
+      "Segundo": 67.4773845,
+      "Usuarios": 200,
+      "Vazao": 1753,
+      "P95": 173.7559,
+      "Erros": 0
+    },
+    {
+      "Segundo": 68.4735452,
+      "Usuarios": 200,
+      "Vazao": 1582,
+      "P95": 212.9299,
+      "Erros": 0
+    },
+    {
+      "Segundo": 69.474708,
+      "Usuarios": 200,
+      "Vazao": 1957,
+      "P95": 162.1426,
+      "Erros": 0
+    },
+    {
+      "Segundo": 73.6700705,
+      "Usuarios": 500,
+      "Vazao": 1464,
+      "P95": 218.9126,
+      "Erros": 0
+    },
+    {
+      "Segundo": 74.6995416,
+      "Usuarios": 500,
+      "Vazao": 1871,
+      "P95": 341.2496,
+      "Erros": 0
+    },
+    {
+      "Segundo": 75.6855804,
+      "Usuarios": 500,
+      "Vazao": 1664,
+      "P95": 354.4704,
+      "Erros": 0
+    },
+    {
+      "Segundo": 76.686557,
+      "Usuarios": 500,
+      "Vazao": 1843,
+      "P95": 466.9769,
+      "Erros": 0
+    },
+    {
+      "Segundo": 77.6895946,
+      "Usuarios": 500,
+      "Vazao": 2078,
+      "P95": 351.2295,
+      "Erros": 0
+    },
+    {
+      "Segundo": 78.7087607,
+      "Usuarios": 500,
+      "Vazao": 1823,
+      "P95": 344.7014,
+      "Erros": 0
+    },
+    {
+      "Segundo": 79.6933436,
+      "Usuarios": 500,
+      "Vazao": 1739,
+      "P95": 353.7802,
+      "Erros": 0
+    },
+    {
+      "Segundo": 80.6851483,
+      "Usuarios": 500,
+      "Vazao": 1739,
+      "P95": 400.1009,
+      "Erros": 0
+    },
+    {
+      "Segundo": 81.7022836,
+      "Usuarios": 500,
+      "Vazao": 1816,
+      "P95": 389.354,
+      "Erros": 0
+    },
+    {
+      "Segundo": 82.6869603,
+      "Usuarios": 500,
+      "Vazao": 1595,
+      "P95": 364.4412,
+      "Erros": 0
+    },
+    {
+      "Segundo": 83.7092104,
+      "Usuarios": 500,
+      "Vazao": 1953,
+      "P95": 359.4066,
+      "Erros": 0
+    },
+    {
+      "Segundo": 84.6965173,
+      "Usuarios": 500,
+      "Vazao": 1884,
+      "P95": 394.6795,
+      "Erros": 0
+    },
+    {
+      "Segundo": 85.6872249,
+      "Usuarios": 500,
+      "Vazao": 1552,
+      "P95": 434.6582,
+      "Erros": 0
+    },
+    {
+      "Segundo": 86.7092578,
+      "Usuarios": 500,
+      "Vazao": 2267,
+      "P95": 305.2462,
+      "Erros": 0
+    },
+    {
+      "Segundo": 87.6935644,
+      "Usuarios": 500,
+      "Vazao": 1656,
+      "P95": 402.4968,
+      "Erros": 0
+    },
+    {
+      "Segundo": 88.6888175,
+      "Usuarios": 500,
+      "Vazao": 1557,
+      "P95": 476.1311,
+      "Erros": 0
+    },
+    {
+      "Segundo": 89.687311,
+      "Usuarios": 500,
+      "Vazao": 1946,
+      "P95": 387.603,
+      "Erros": 0
+    },
+    {
+      "Segundo": 90.6797337,
+      "Usuarios": 500,
+      "Vazao": 1897,
+      "P95": 404.1422,
+      "Erros": 0
+    },
+    {
+      "Segundo": 91.7092923,
+      "Usuarios": 500,
+      "Vazao": 2047,
+      "P95": 356.6765,
+      "Erros": 0
+    },
+    {
+      "Segundo": 92.691331,
+      "Usuarios": 500,
+      "Vazao": 1743,
+      "P95": 379.6027,
+      "Erros": 0
+    },
+    {
+      "Segundo": 96.991205,
+      "Usuarios": 1000,
+      "Vazao": 1134,
+      "P95": 441.2346,
+      "Erros": 0
+    },
+    {
+      "Segundo": 98.0103673,
+      "Usuarios": 1000,
+      "Vazao": 1985,
+      "P95": 629.4155,
+      "Erros": 0
+    },
+    {
+      "Segundo": 99.0068896,
+      "Usuarios": 1000,
+      "Vazao": 1878,
+      "P95": 619.7861,
+      "Erros": 0
+    },
+    {
+      "Segundo": 99.9973584,
+      "Usuarios": 1000,
+      "Vazao": 1616,
+      "P95": 934.5653,
+      "Erros": 0
+    },
+    {
+      "Segundo": 101.0026457,
+      "Usuarios": 1000,
+      "Vazao": 1937,
+      "P95": 768.4115,
+      "Erros": 0
+    },
+    {
+      "Segundo": 101.9879158,
+      "Usuarios": 1000,
+      "Vazao": 1580,
+      "P95": 854.8987,
+      "Erros": 0
+    },
+    {
+      "Segundo": 103.0177893,
+      "Usuarios": 1000,
+      "Vazao": 1809,
+      "P95": 785.8587,
+      "Erros": 0
+    },
+    {
+      "Segundo": 104.0143126,
+      "Usuarios": 1000,
+      "Vazao": 1830,
+      "P95": 889.9644,
+      "Erros": 0
+    },
+    {
+      "Segundo": 105.0141686,
+      "Usuarios": 1000,
+      "Vazao": 1838,
+      "P95": 743.448,
+      "Erros": 0
+    },
+    {
+      "Segundo": 106.009045,
+      "Usuarios": 1000,
+      "Vazao": 2066,
+      "P95": 761.0463,
+      "Erros": 0
+    },
+    {
+      "Segundo": 107.0160662,
+      "Usuarios": 1000,
+      "Vazao": 1802,
+      "P95": 743.7871,
+      "Erros": 0
+    },
+    {
+      "Segundo": 108.013251,
+      "Usuarios": 1000,
+      "Vazao": 1819,
+      "P95": 750.8143,
+      "Erros": 0
+    },
+    {
+      "Segundo": 109.0176237,
+      "Usuarios": 1000,
+      "Vazao": 1855,
+      "P95": 748.8129,
+      "Erros": 0
+    },
+    {
+      "Segundo": 110.0162338,
+      "Usuarios": 1000,
+      "Vazao": 1825,
+      "P95": 741.2311,
+      "Erros": 0
+    },
+    {
+      "Segundo": 111.0050784,
+      "Usuarios": 1000,
+      "Vazao": 1717,
+      "P95": 797.2861,
+      "Erros": 0
+    },
+    {
+      "Segundo": 112.0044233,
+      "Usuarios": 1000,
+      "Vazao": 1772,
+      "P95": 734.7898,
+      "Erros": 0
+    },
+    {
+      "Segundo": 113.0212502,
+      "Usuarios": 1000,
+      "Vazao": 1736,
+      "P95": 890.868,
+      "Erros": 0
+    },
+    {
+      "Segundo": 113.9992014,
+      "Usuarios": 1000,
+      "Vazao": 1927,
+      "P95": 721.0596,
+      "Erros": 0
+    },
+    {
+      "Segundo": 115.0039029,
+      "Usuarios": 1000,
+      "Vazao": 1881,
+      "P95": 714.0667,
+      "Erros": 0
+    },
+    {
+      "Segundo": 116.0057107,
+      "Usuarios": 1000,
+      "Vazao": 1756,
+      "P95": 769.015,
+      "Erros": 0
+    }
+  ],
+  "analise": {
+    "NivelDegradacao": 1000,
+    "Conclusoes": [
+      "Vazao maxima: 1.805 requisicoes/s com 500 usuarios simultaneos.",
+      "Ponto de degradacao: 1000 usuarios simultaneos (p95 subiu de 85 ms para 815 ms).",
+      "A vazao estabilizou a partir de 50 usuarios (~1.726 req/s): mais usuarios so aumentam a fila e o tempo de resposta.",
+      "Gargalo: \u0022Login\u0022 e a acao mais lenta no nivel maximo (p95 1.424 ms), porque o login calcula o hash PBKDF2 da senha de proposito (lento para dificultar ataque de forca bruta) e e a operacao que mais usa CPU.",
+      "RNF02 (resposta em ate 5 s): atendido ate 1000 usuarios simultaneos (p95 \u003C= 5 s)."
+    ]
+  }
+}

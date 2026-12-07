@@ -110,7 +110,8 @@ namespace Itajobs_API.Tests.Banco
             if (corpo is not null)
             {
                 var json = System.Text.Json.JsonSerializer.Serialize(corpo).Replace("\"{empresaDona}\"", _empresaDona.Id.ToString())
-                    .Replace("\"{candidato}\"", _candidato.Id.ToString());
+                    .Replace("\"{candidato}\"", _candidato.Id.ToString())
+                    .Replace("\"{outraEmpresa}\"", _outraEmpresa.Id.ToString());
                 request.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
             }
 
@@ -145,6 +146,7 @@ namespace Itajobs_API.Tests.Banco
 
             // RF09/RF10: so a empresa dona altera, encerra, exclui e ve os inscritos
             { "outraEmpresa",   "PUT",    "/api/vaga/{vaga}",                            "vaga", 403 },
+            { "outraEmpresa",   "PUT",    "/api/vaga/{vaga}",                            "vagaDaOutra", 403 }, // CT-013 (IDOR): corpo com o proprio id
             { "outraEmpresa",   "PATCH",  "/api/vaga/{vaga}/status",                     "status", 403 },
             { "outraEmpresa",   "DELETE", "/api/vaga/{vaga}",                            null, 403 },
             { "anonimo",        "GET",    "/api/vaga/{vaga}/candidaturas",               null, 401 },
@@ -197,6 +199,7 @@ namespace Itajobs_API.Tests.Banco
             var dados = corpo switch
             {
                 "vaga" => VagaDaEmpresaDona,
+                "vagaDaOutra" => new { idEmpresa = "{outraEmpresa}", cargo = "Soldador", descricao = "Vaga", tipoContrato = "clt", jornada = "integral" },
                 "candidatura" => CandidaturaDoCandidato,
                 "mensagem" => Mensagem,
                 "status" => new { status = "encerrada" },

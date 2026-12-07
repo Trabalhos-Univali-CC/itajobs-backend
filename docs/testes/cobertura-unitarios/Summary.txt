@@ -1,75 +1,49 @@
-Summary - ItaJobs API - testes unitarios
-  Generated on: 30/11/2026 - 16:22:34
-  Coverage date: 30/11/2026 - 16:22:32
+Summary - ItaJobs API - cobertura das regras de negocio
+  Generated on: 04/12/2026 - 09:10:29
+  Coverage date: 04/12/2026 - 09:10:27
   Parser: Cobertura
   Assemblies: 1
-  Classes: 53
-  Files: 47
-  Line coverage: 90.2%
-  Covered lines: 1533
-  Uncovered lines: 165
-  Coverable lines: 1698
-  Total lines: 4356
-  Branch coverage: 82.8% (479 of 578)
-  Covered branches: 479
-  Total branches: 578
-  Method coverage: 90.4% (358 of 396)
-  Full method coverage: 89.1% (353 of 396)
-  Covered methods: 358
-  Fully covered methods: 353
-  Total methods: 396
+  Classes: 27
+  Files: 21
+  Line coverage: 76.9%
+  Covered lines: 1115
+  Uncovered lines: 334
+  Coverable lines: 1449
+  Total lines: 3196
+  Branch coverage: 69.7% (364 of 522)
+  Covered branches: 364
+  Total branches: 522
+  Method coverage: 72.9% (151 of 207)
+  Full method coverage: 59.9% (124 of 207)
+  Covered methods: 151
+  Fully covered methods: 124
+  Total methods: 207
 
-Itajobs-API                                            90.2%
-  Itajobs_API.src.Models.AvaliacaoEmpresa              85.7%
-  Itajobs_API.src.Models.Candidatura                    100%
-  Itajobs_API.src.Models.Contato                       66.6%
-  Itajobs_API.src.Models.Curriculo                      100%
-  Itajobs_API.src.Models.CurriculoAcesso               57.1%
-  Itajobs_API.src.Models.CurriculoArquivo               100%
-  Itajobs_API.src.Models.EmpresaArquivo                 100%
-  Itajobs_API.src.Models.EmpresaComprovante             100%
-  Itajobs_API.src.Models.Endereco                      85.7%
-  Itajobs_API.src.Models.IdentidadeExterna             83.3%
-  Itajobs_API.src.Models.LogCurso                       100%
-  Itajobs_API.src.Models.LogExperiencia                 100%
-  Itajobs_API.src.Models.LogFormacao                    100%
-  Itajobs_API.src.Models.LogHabilidade                  100%
-  Itajobs_API.src.Models.LogIdioma                      100%
-  Itajobs_API.src.Models.LogProjeto                     100%
-  Itajobs_API.src.Models.MensagemContato               91.6%
-  Itajobs_API.src.Models.RecuperacaoSenha              85.7%
-  Itajobs_API.src.Models.UsuarioCandidato              81.8%
-  Itajobs_API.src.Models.UsuarioEmpresa                88.8%
-  Itajobs_API.src.Models.Vaga                          95.2%
-  Itajobs_API.src.Models.VagaPalavraChave              66.6%
-  Itajobs_API.src.Services.AuthService                 99.3%
-  Itajobs_API.src.Services.AvaliacaoService             100%
-  Itajobs_API.src.Services.CandidatoService             100%
-  Itajobs_API.src.Services.CandidaturaService          94.8%
+Itajobs-API                                            76.9%
+  Itajobs_API.src.Services.AuthService                 94.4%
+  Itajobs_API.src.Services.AvaliacaoService            91.1%
+  Itajobs_API.src.Services.CandidatoService              72%
+  Itajobs_API.src.Services.CandidaturaService          92.7%
   Itajobs_API.src.Services.CepInfo                      100%
-  Itajobs_API.src.Services.CurriculoService            97.1%
+  Itajobs_API.src.Services.CurriculoService            62.8%
   Itajobs_API.src.Services.Documento                    100%
-  Itajobs_API.src.Services.EmpresaComprovanteService   86.2%
-  Itajobs_API.src.Services.EmpresaImagemService         100%
-  Itajobs_API.src.Services.EmpresaService               100%
+  Itajobs_API.src.Services.EmpresaComprovanteService   84.3%
+  Itajobs_API.src.Services.EmpresaImagemService        77.2%
+  Itajobs_API.src.Services.EmpresaService              70.9%
   Itajobs_API.src.Services.EncerramentoVagasService    77.7%
   Itajobs_API.src.Services.EnderecoContatoMapper        100%
   Itajobs_API.src.Services.EnderecoService              100%
   Itajobs_API.src.Services.GoogleTokenService          35.1%
   Itajobs_API.src.Services.GoogleUsuario                100%
-  Itajobs_API.src.Services.JwtOptions                   100%
+  Itajobs_API.src.Services.JwtOptions                  43.7%
   Itajobs_API.src.Services.LogEmailService                0%
   Itajobs_API.src.Services.MensagemService             93.6%
   Itajobs_API.src.Services.RecuperacaoSenhaOptions      100%
   Itajobs_API.src.Services.RegraNegocioException        100%
-  Itajobs_API.src.Services.SenhaHasher                  100%
+  Itajobs_API.src.Services.SenhaHasher                 83.3%
   Itajobs_API.src.Services.SmtpEmailService               0%
   Itajobs_API.src.Services.SmtpOptions                    0%
   Itajobs_API.src.Services.TokenService                 100%
   Itajobs_API.src.Services.UsuarioLogado                100%
-  Itajobs_API.src.Services.VagaService                  100%
+  Itajobs_API.src.Services.VagaService                 94.4%
   Itajobs_API.src.Services.ViaCepService                  0%
-  Itajobs_API.src.Utils.EnvLoader                         0%
-  Itajobs_API.src.Utils.Imagem                          100%
-  Itajobs_API.src.Utils.Link                            100%
-  Itajobs_API.src.Utils.Relogio                         100%

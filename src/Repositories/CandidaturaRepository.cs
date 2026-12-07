@@ -62,12 +62,6 @@ namespace Itajobs_API.src.Repositories
             return candidatura;
         }
 
-        public async Task UpdateAsync(Candidatura candidatura)
-        {
-            _context.MarcarAlterado(candidatura);
-            await _context.SaveChangesAsync();
-        }
-
         public async Task<bool> AlterarStatusSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus)
         {
             return await _context.Candidaturas
@@ -81,12 +75,6 @@ namespace Itajobs_API.src.Repositories
         public Task<bool> EncerrarSeAtivaAsync(int idVaga, int idCandidato, StatusCandidatura status, DateTime dataStatus)
         {
             return AlterarStatusSeAtivaAsync(idVaga, idCandidato, status, dataStatus);
-        }
-
-        public async Task DeleteAsync(Candidatura candidatura)
-        {
-            _context.Candidaturas.Remove(candidatura);
-            await _context.SaveChangesAsync();
         }
 
         private IQueryable<Candidatura> Completas()

@@ -1,0 +1,25 @@
+Execucao: 30/11/2026 16:59:06 - versao SEM a trava da empresa (defeito reproduzido)
+
+[xUnit.net 00:00:04.78]     Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real [FAIL]
+[xUnit.net 00:00:04.79]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.79]       Expected: 2,75
+[xUnit.net 00:00:04.79]       Actual:   2,00
+[xUnit.net 00:00:04.79]         C:\Users\Ⓐ𝓷₲ᗴム𐌈\Documents\Trabalho\Faculdade\itajobs\itajobs-backend\tests\Itajobs-API.Tests\Banco\ConcorrenciaTests.cs(132,0): at Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real()
+[xUnit.net 00:00:04.79]         C:\Users\Ⓐ𝓷₲ᗴム𐌈\Documents\Trabalho\Faculdade\itajobs\itajobs-backend\tests\Itajobs-API.Tests\Banco\ConcorrenciaTests.cs(132,0): at Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real()
+[xUnit.net 00:00:04.90]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:04.90]       Expected: 10
+[xUnit.net 00:00:04.90]       Actual:   12
+  Com falha Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 2,75
+Actual:   2,00
+     at Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real() in C:\Users\Ⓐ𝓷₲ᗴム𐌈\Documents\Trabalho\Faculdade\itajobs\itajobs-backend\tests\Itajobs-API.Tests\Banco\ConcorrenciaTests.cs:line 132
+   at Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real() in C:\Users\Ⓐ𝓷₲ᗴム𐌈\Documents\Trabalho\Faculdade\itajobs\itajobs-backend\tests\Itajobs-API.Tests\Banco\ConcorrenciaTests.cs:line 132
+  Com falha Itajobs_API.Tests.Banco.ConcorrenciaTests.Doze_fotos_ao_mesmo_tempo_na_galeria_param_no_limite_de_dez [111 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 10
+Actual:   12
+Total de testes: 2
+     Com falha: 2

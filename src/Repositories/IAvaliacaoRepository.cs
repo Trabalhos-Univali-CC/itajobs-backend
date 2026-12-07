@@ -13,9 +13,6 @@ namespace Itajobs_API.src.Repositories
 
         Task<AvaliacaoEmpresa?> GetAsync(int idEmpresa, int idCandidato);
 
-        /// <summary>Media das notas da empresa; <c>null</c> sem avaliacao.</summary>
-        Task<decimal?> MediaAsync(int idEmpresa);
-
         /// <summary>
         /// Grava na empresa a media das avaliacoes (2 casas; NULL sem avaliacao) num UPDATE
         /// so, sem regravar o resto do cadastro. Chamar com a empresa travada

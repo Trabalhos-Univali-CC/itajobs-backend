@@ -60,8 +60,18 @@ namespace Itajobs_API.src.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] VagaCreateDTO dto)
         {
-            // O VagaService ja recusa trocar a empresa da vaga, entao basta conferir o corpo.
-            UsuarioLogado.Exigir(User.Usuario().EhEmpresa(dto.IdEmpresa!.Value));
+            // Primeiro o dono real da vaga (no banco): editar vaga de outra empresa e 403,
+            // mesmo mandando o proprio idEmpresa no corpo. Depois o corpo; trocar a empresa da
+            // vaga o VagaService recusa.
+            var usuario = User.Usuario();
+            var atual = await _service.GetByIdAsync(id);
+            if (atual is null)
+            {
+                return NotFound(new { mensagem = $"Vaga {id} nao encontrada." });
+            }
+
+            UsuarioLogado.Exigir(usuario.EhEmpresa(atual.IdEmpresa));
+            UsuarioLogado.Exigir(usuario.EhEmpresa(dto.IdEmpresa!.Value));
 
             var atualizada = await _service.UpdateAsync(id, dto);
             if (atualizada is null)

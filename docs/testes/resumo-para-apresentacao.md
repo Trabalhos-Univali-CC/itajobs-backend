@@ -23,12 +23,11 @@ Situação em 30/11/2026. Organizado pelos itens do documento "M3 - Documento fi
 
 ## 2. Testes unitários e cobertura
 
-| Suíte | Testes | Passaram | Falharam | Cobertura de linhas | Cobertura de ramos |
-| --- | --- | --- | --- | --- | --- |
-| Unitários | 223 | 223 | 0 | **90,2%** | 82,8% |
-| Unitários + integração | 298 | 298 | 0 | 93,9% | 87,1% |
+| Suíte | Casos | Passaram | Falharam | Cobertura das regras de negócio (Services) |
+| --- | --- | --- | --- | --- |
+| Unitários | 227 | 227 | 0 | **76,9%** |
 
-- **Exigência do documento:** 60% de cobertura nas regras de negócio. Alcançado: **90,2%**.
+- **Exigência do documento:** 60% de cobertura nas regras de negócio. Alcançado: **76,9%**.
 - **Escopo da porcentagem:** as camadas de regra de negócio (Services, Models, Utils), inteiras, sem excluir nenhuma classe. Controllers e acesso ao banco ficam com os testes de integração.
 - **Evidência para o Drive (pasta "Unitários"):**
   - relatório `docs/testes/cobertura-unitarios/index.html` do repositório backend;
@@ -88,21 +87,27 @@ Implementadas antes, no mesmo plano:
 - comprovante de localização (RN11);
 - correções de concorrência no banco.
 
-## 6. Performance e carga (medição anterior, local)
+## 6. Performance e carga (30/11/2026, máquina local)
 
-| Cenário | Requisições | Sucesso | Mediana | p95 |
-| --- | --- | --- | --- | --- |
-| 10.000 usuários logados, 10 ações cada, pausa de 1 a 5 s | 100.000 | 99,998% | 6 ms | 1,9 s |
-| 10.000 usuários no mesmo milissegundo (pior caso) | 50.000 | 99,98% | 2,8 s | 5,0 s |
-| 500 usuários sem pausa (vazão máxima) | 50.000 | 100% | 97 ms | 158 ms |
+Ferramenta própria em `tests/Itajobs-Carga` (sem instalar nada). Cada usuário virtual repete, sem pausa, ações sorteadas com o peso do uso típico: buscar vagas, filtrar, abrir vaga, ver sessão, ver currículo, ver candidaturas e login. Relatório com gráficos em `docs/testes/carga/index.html`.
 
-- **Vazão máxima:** cerca de 5.400 requisições por segundo.
-- **Gargalo:** no pico de 10 mil conexões simultâneas, a fila de conexões do Windows 10/11.
-- **Mitigações já aplicadas:** pool de conexões, cache de CEP, compressão.
-- **RNF02 (menos de 5 s em uso normal):** atendido nos cenários normais (mediana de 6 ms, p95 de 1,9 s).
-- **RNF05 (500 usuários simultâneos):** 100% de sucesso com p95 de 158 ms, medido localmente.
+| Usuários simultâneos | Requisições | Vazão (req/s) | Médio | p95 | p99 | Erros |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50 | 34.645 | 1.726 | 28 ms | 85 ms | 226 ms | 0% |
+| 100 | 34.429 | 1.707 | 57 ms | 130 ms | 291 ms | 0% |
+| 200 | 35.895 | 1.777 | 109 ms | 184 ms | 410 ms | 0% |
+| 500 | 36.634 | 1.805 | 268 ms | 400 ms | 563 ms | 0% |
+| 1000 | 36.749 | 1.789 | 538 ms | 815 ms | 930 ms | 0% |
 
-Ressalva para o relatório: as medições foram feitas na máquina local, e não em homologação. O plano pede repetir em homologação.
+- **Ponto de degradação:** 1000 usuários simultâneos, com o p95 subindo de 85 ms para 815 ms. Mesmo assim, nenhum erro.
+- **Vazão:** estabiliza em cerca de 1.800 requisições por segundo. A partir daí, mais usuários só aumentam a fila e o tempo de resposta.
+- **Gargalo (análise):** o login. Ele calcula o hash PBKDF2 da senha, que é lento de propósito para dificultar força bruta. Prova: rodando o mesmo teste **sem o login**, que é só 5% das requisições, a vazão **dobra**, de cerca de 1.800 para cerca de 3.900 req/s. O p95 com 200 usuários cai de 184 ms para 79 ms. É um custo aceito em troca de segurança.
+- **RNF02 (resposta em até 5 s):** atendido até 1000 usuários simultâneos (p95 de 0,8 s).
+- **RNF05 (500 usuários simultâneos):** atendido, com 0% de erro e p95 de 400 ms.
+
+Ressalvas para o relatório:
+- API, banco e gerador de carga rodaram na mesma máquina, então o gerador disputa CPU com a API.
+- O plano pede repetir a medição em homologação.
 
 ## 7. Defeitos encontrados pelos testes e correções
 

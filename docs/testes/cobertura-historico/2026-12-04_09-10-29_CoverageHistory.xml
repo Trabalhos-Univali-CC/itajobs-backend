@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<coverage version="1.0" date="2026-12-04_09-10-29" tag="">
+  <assembly name="Itajobs-API">
+    <class name="Itajobs_API.src.Services.AuthService" coveredlines="137" coverablelines="145" totallines="298" coveredbranches="48" totalbranches="56" coveredcodeelements="16" fullcoveredcodeelements="14" totalcodeelements="18" />
+    <class name="Itajobs_API.src.Services.AvaliacaoService" coveredlines="62" coverablelines="68" totallines="119" coveredbranches="8" totalbranches="12" coveredcodeelements="6" fullcoveredcodeelements="5" totalcodeelements="7" />
+    <class name="Itajobs_API.src.Services.CandidatoService" coveredlines="54" coverablelines="75" totallines="154" coveredbranches="18" totalbranches="24" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="10" />
+    <class name="Itajobs_API.src.Services.CandidaturaService" coveredlines="90" coverablelines="97" totallines="218" coveredbranches="30" totalbranches="36" coveredcodeelements="10" fullcoveredcodeelements="6" totalcodeelements="10" />
+    <class name="Itajobs_API.src.Services.CepInfo" coveredlines="1" coverablelines="1" totallines="85" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Itajobs_API.src.Services.CurriculoService" coveredlines="218" coverablelines="347" totallines="687" coveredbranches="68" totalbranches="114" coveredcodeelements="30" fullcoveredcodeelements="24" totalcodeelements="52" />
+    <class name="Itajobs_API.src.Services.Documento" coveredlines="18" coverablelines="18" totallines="63" coveredbranches="21" totalbranches="24" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Itajobs_API.src.Services.EmpresaComprovanteService" coveredlines="43" coverablelines="51" totallines="118" coveredbranches="18" totalbranches="24" coveredcodeelements="5" fullcoveredcodeelements="4" totalcodeelements="8" />
+    <class name="Itajobs_API.src.Services.EmpresaImagemService" coveredlines="68" coverablelines="88" totallines="200" coveredbranches="22" totalbranches="32" coveredcodeelements="9" fullcoveredcodeelements="6" totalcodeelements="16" />
+    <class name="Itajobs_API.src.Services.EmpresaService" coveredlines="78" coverablelines="110" totallines="205" coveredbranches="13" totalbranches="20" coveredcodeelements="8" fullcoveredcodeelements="6" totalcodeelements="11" />
+    <class name="Itajobs_API.src.Services.EncerramentoVagasService" coveredlines="14" coverablelines="18" totallines="58" coveredbranches="2" totalbranches="4" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="3" />
+    <class name="Itajobs_API.src.Services.EnderecoContatoMapper" coveredlines="18" coverablelines="18" totallines="38" coveredbranches="0" totalbranches="0" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Itajobs_API.src.Services.EnderecoService" coveredlines="29" coverablelines="29" totallines="90" coveredbranches="16" totalbranches="18" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="7" />
+    <class name="Itajobs_API.src.Services.GoogleTokenService" coveredlines="13" coverablelines="37" totallines="86" coveredbranches="2" totalbranches="20" coveredcodeelements="3" fullcoveredcodeelements="2" totalcodeelements="4" />
+    <class name="Itajobs_API.src.Services.GoogleUsuario" coveredlines="1" coverablelines="1" totallines="86" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Itajobs_API.src.Services.JwtOptions" coveredlines="7" coverablelines="16" totallines="84" coveredbranches="2" totalbranches="2" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="4" />
+    <class name="Itajobs_API.src.Services.LogEmailService" coveredlines="0" coverablelines="10" totallines="93" coveredbranches="0" totalbranches="2" coveredcodeelements="0" fullcoveredcodeelements="0" totalcodeelements="2" />
+    <class name="Itajobs_API.src.Services.MensagemService" coveredlines="74" coverablelines="79" totallines="152" coveredbranches="29" totalbranches="32" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="5" />
+    <class name="Itajobs_API.src.Services.RecuperacaoSenhaOptions" coveredlines="1" coverablelines="1" totallines="298" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Itajobs_API.src.Services.RegraNegocioException" coveredlines="4" coverablelines="4" totallines="45" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Itajobs_API.src.Services.SenhaHasher" coveredlines="5" coverablelines="6" totallines="31" coveredbranches="1" totalbranches="2" coveredcodeelements="3" fullcoveredcodeelements="2" totalcodeelements="3" />
+    <class name="Itajobs_API.src.Services.SmtpEmailService" coveredlines="0" coverablelines="16" totallines="93" coveredbranches="0" totalbranches="4" coveredcodeelements="0" fullcoveredcodeelements="0" totalcodeelements="2" />
+    <class name="Itajobs_API.src.Services.SmtpOptions" coveredlines="0" coverablelines="1" totallines="93" coveredbranches="0" totalbranches="0" coveredcodeelements="0" fullcoveredcodeelements="0" totalcodeelements="1" />
+    <class name="Itajobs_API.src.Services.TokenService" coveredlines="19" coverablelines="19" totallines="84" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Itajobs_API.src.Services.UsuarioLogado" coveredlines="8" coverablelines="8" totallines="36" coveredbranches="6" totalbranches="6" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Itajobs_API.src.Services.VagaService" coveredlines="153" coverablelines="162" totallines="336" coveredbranches="60" totalbranches="76" coveredcodeelements="17" fullcoveredcodeelements="11" totalcodeelements="18" />
+    <class name="Itajobs_API.src.Services.ViaCepService" coveredlines="0" coverablelines="24" totallines="85" coveredbranches="0" totalbranches="14" coveredcodeelements="0" fullcoveredcodeelements="0" totalcodeelements="5" />
+  </assembly>
+</coverage>

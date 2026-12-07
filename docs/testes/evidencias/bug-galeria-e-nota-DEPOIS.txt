@@ -1,0 +1,6 @@
+Execucao: 30/11/2026 16:59:27 - versao COM a trava da empresa (corrigida)
+
+  Aprovado Itajobs_API.Tests.Banco.ConcorrenciaTests.Avaliacoes_simultaneas_deixam_a_nota_igual_a_media_real [1 s]
+  Aprovado Itajobs_API.Tests.Banco.ConcorrenciaTests.Doze_fotos_ao_mesmo_tempo_na_galeria_param_no_limite_de_dez [161 ms]
+Total de testes: 2
+     Aprovados: 2

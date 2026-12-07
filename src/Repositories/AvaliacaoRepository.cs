@@ -29,14 +29,6 @@ namespace Itajobs_API.src.Repositories
                 .FirstOrDefaultAsync(a => a.IdEmpresa == idEmpresa && a.IdCandidato == idCandidato);
         }
 
-        public async Task<decimal?> MediaAsync(int idEmpresa)
-        {
-            // Cast para decimal? faz o AVG de uma empresa sem avaliacao virar null.
-            return await _context.Avaliacoes
-                .Where(a => a.IdEmpresa == idEmpresa)
-                .AverageAsync(a => (decimal?)a.Nota);
-        }
-
         public async Task RecalcularNotaAsync(int idEmpresa)
         {
             await _context.Database.ExecuteSqlInterpolatedAsync(
