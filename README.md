@@ -164,7 +164,7 @@ branco tambem. Se o ViaCEP nao responder, a API devolve 503.
 
 ## Endpoints
 
-Base em dev: `http://localhost:5176` (o frontend roda na 8080 e repassa `/api/*` para ca). Todas as rotas comecam com `/api`.
+Base em dev: `http://localhost:8080`. Todas as rotas comecam com `/api`.
 
 ### Convencoes
 
@@ -469,9 +469,9 @@ direto num `<img src>`); enviar, reordenar e apagar, so a propria empresa.
 ```
 
 ```bash
-curl -X PUT http://localhost:5176/api/empresa/1/imagens/logo \
+curl -X PUT http://localhost:8080/api/empresa/1/imagens/logo \
   -H "Authorization: Bearer $TOKEN" -F "arquivo=@logo.png"
-curl -X POST http://localhost:5176/api/empresa/1/imagens/galeria \
+curl -X POST http://localhost:8080/api/empresa/1/imagens/galeria \
   -H "Authorization: Bearer $TOKEN" -F "arquivo=@galpao.jpg" -F "ordem=0"
 ```
 
@@ -761,7 +761,7 @@ Regras dos itens:
 Upload pelo terminal:
 
 ```bash
-curl -X PUT http://localhost:5176/api/curriculo/2/arquivos/pdf \
+curl -X PUT http://localhost:8080/api/curriculo/2/arquivos/pdf \
   -H "Authorization: Bearer $TOKEN" -F "arquivo=@curriculo.pdf"
 ```
 
@@ -777,7 +777,7 @@ externo de disponibilidade contar so 200 como "no ar".
 dotnet run
 ```
 
-Dev: `http://localhost:5176` — OpenAPI em `/openapi/v1.json`, requests de teste no
+Dev: `http://localhost:8080` — OpenAPI em `/openapi/v1.json`, requests de teste no
 `Itajobs-API.http`.
 
 ### Testes — `tests/Itajobs-API.Tests`
@@ -823,7 +823,7 @@ Rode em Release, nao com o `dotnet run` de desenvolvimento:
 
 ```bash
 dotnet publish -c Release -o publish
-ASPNETCORE_ENVIRONMENT=Production dotnet publish/Itajobs-API.dll --urls http://[::]:5176
+ASPNETCORE_ENVIRONMENT=Production dotnet publish/Itajobs-API.dll --urls http://[::]:8080
 ```
 
 O que ja esta configurado para aguentar carga:

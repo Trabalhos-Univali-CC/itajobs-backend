@@ -40,7 +40,7 @@ dotnet test --filter "Categoria!=Banco"     # so os unitarios, sem banco (rodar 
 dotnet test                                 # tudo, inclusive integracao com o Postgres (~15 s)
 pwsh tests/apresentacao.ps1 -SemBanco       # so os unitarios + relatorios
 
-# Teste de carga (a API precisa estar rodando na 5176)
+# Teste de carga (a API precisa estar rodando na 8080)
 dotnet run -c Release --project tests/Itajobs-Carga -- --rapido   # demonstracao: 50, 100, 200 usuarios, ~40 s
 dotnet run -c Release --project tests/Itajobs-Carga               # completo: 50 a 1000 usuarios, ~2 min
 ```

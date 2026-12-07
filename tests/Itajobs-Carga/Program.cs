@@ -8,7 +8,7 @@
 // Uso, na pasta itajobs-backend, com a API rodando:
 //   dotnet run -c Release --project tests/Itajobs-Carga                 # completo (~2 min)
 //   dotnet run -c Release --project tests/Itajobs-Carga -- --rapido     # demonstracao (~40 s)
-// Opcoes: --alvo http://localhost:5176  --niveis 50,100,200  --segundos 20  --saida docs/testes/carga
+// Opcoes: --alvo http://localhost:8080  --niveis 50,100,200  --segundos 20  --saida docs/testes/carga
 //         --sem-login (tira o login do cenario, para comparar e achar o gargalo)  --sem-navegador
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -115,7 +115,7 @@ record Opcoes(string Alvo, int[] Niveis, int Segundos, string Saida, bool AbrirR
         var niveis = Valor("--niveis", rapido ? "50,100,200" : "50,100,200,500,1000")
             .Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
         return new Opcoes(
-            Valor("--alvo", "http://localhost:5176").TrimEnd('/'),
+            Valor("--alvo", "http://localhost:8080").TrimEnd('/'),
             niveis,
             int.Parse(Valor("--segundos", rapido ? "10" : "20")),
             Valor("--saida", "docs/testes/carga"),

@@ -7,7 +7,7 @@ Cada bloco abaixo faz UMA chamada e confere o codigo HTTP devolvido:
 
 Uso, na pasta itajobs-backend, com a API rodando:
     python tests/testar_endpoints.py
-    python tests/testar_endpoints.py http://localhost:5176     # outro endereco
+    python tests/testar_endpoints.py http://localhost:8080     # outro endereco
 
 Nao precisa instalar nada (so Python). O candidato e a empresa temporaria criados aqui sao
 apagados no fim. A "Empresa Teste Endpoints" fica no banco, porque a RN09 nao deixa excluir
@@ -27,7 +27,7 @@ import uuid
 import webbrowser
 from pathlib import Path
 
-API = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:5176"
+API = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8080"
 RESULTADOS = Path(__file__).resolve().parent.parent / "TestResults" / "python"
 VAGAS_ANTIGAS = RESULTADOS / "vagas-de-teste.json"
 
